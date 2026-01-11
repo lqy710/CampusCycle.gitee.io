@@ -1,0 +1,197 @@
+package com.campuscycle.service.impl;
+
+import com.campuscycle.common.BusinessException;
+import com.campuscycle.dto.ReviewDTO;
+import com.campuscycle.entity.Review;
+import com.campuscycle.entity.Transaction;
+import com.campuscycle.entity.User;
+import com.campuscycle.repository.ReviewRepository;
+import com.campuscycle.repository.TransactionRepository;
+import com.campuscycle.repository.UserRepository;
+import com.campuscycle.service.ReviewService;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 评价服务层实现类
+ */
+@Service
+public class ReviewServiceImpl implements ReviewService {
+    
+    @Autowired
+    private ReviewRepository reviewRepository;
+    
+    @Autowired
+    private TransactionRepository transactionRepository;
+    
+    @Autowired
+    private UserRepository userRepository;
+    
+    /**
+     * 创建评价
+     */
+    @Override
+    @Transactional
+    public ReviewDTO createReview(Long transactionId, User reviewer, Integer rating, String content) throws BusinessException {
+        // 验证评分范围
+        if (rating < 1 || rating > 5) {
+            throw new BusinessException("评分必须在1-5星之间");
+        }
+        
+        // 验证评价内容
+        if (content == null || content.trim().isEmpty()) {
+            throw new BusinessException("评价内容不能为空");
+        }
+        
+        // 获取交易信息
+        Transaction transaction = transactionRepository.findById(transactionId)
+                .orElseThrow(() -> new BusinessException("交易不存在"));
+        
+        // 验证交易是否已完成
+        if (!transaction.getStatus().equals(2)) {
+            throw new BusinessException("只有已完成的交易才能评价");
+        }
+        
+        // 验证是否已经评价过
+        Review existingReview = reviewRepository.findByTransaction(transaction);
+        if (existingReview != null) {
+            throw new BusinessException("该交易已经评价过");
+        }
+        
+        // 确定被评价者
+        User reviewee;
+        if (reviewer.getId().equals(transaction.getBuyer().getId())) {
+            // 买家评价卖家
+            reviewee = transaction.getSeller();
+        } else if (reviewer.getId().equals(transaction.getSeller().getId())) {
+            // 卖家评价买家
+            reviewee = transaction.getBuyer();
+        } else {
+            throw new BusinessException("无权评价该交易");
+        }
+        
+        // 创建评价
+        Review review = new Review();
+        review.setTransaction(transaction);
+        review.setReviewer(reviewer);
+        review.setReviewee(reviewee);
+        review.setRating(rating);
+        review.setContent(content);
+        
+        // 保存评价
+        review = reviewRepository.save(review);
+        
+        return convertToDTO(review);
+    }
+    
+    /**
+     * 获取评价详情
+     */
+    @Override
+    public ReviewDTO getReviewById(Long reviewId) throws BusinessException {
+        Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new BusinessException("评价不存在"));
+        
+        return convertToDTO(review);
+    }
+    
+    /**
+     * 获取评价者的评价列表
+     */
+    @Override
+    public List<ReviewDTO> getReviewsByReviewer(Long reviewerId) throws BusinessException {
+        User reviewer = userRepository.findById(reviewerId)
+                .orElseThrow(() -> new BusinessException("评价者不存在"));
+        
+        List<Review> reviews = reviewRepository.findByReviewerOrderByCreatedAtDesc(reviewer);
+        
+        return reviews.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+    
+    /**
+     * 获取被评价者的评价列表
+     */
+    @Override
+    public List<ReviewDTO> getReviewsByReviewee(Long revieweeId) throws BusinessException {
+        User reviewee = userRepository.findById(revieweeId)
+                .orElseThrow(() -> new BusinessException("被评价者不存在"));
+        
+        List<Review> reviews = reviewRepository.findByRevieweeOrderByCreatedAtDesc(reviewee);
+        
+        return reviews.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+    
+    /**
+     * 获取用户的平均评分
+     */
+    @Override
+    public Double getAverageRatingByUserId(Long userId) throws BusinessException {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException("用户不存在"));
+        
+        Double averageRating = reviewRepository.findAverageRatingByReviewee(user);
+        return averageRating != null ? averageRating : 0.0;
+    }
+    
+    /**
+     * 获取用户的评价数量
+     */
+    @Override
+    public long getReviewCountByUserId(Long userId) throws BusinessException {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException("用户不存在"));
+        
+        return reviewRepository.countByReviewee(user);
+    }
+    
+    /**
+     * 获取商品的评价列表
+     */
+    @Override
+    public List<ReviewDTO> getReviewsByProduct(Long productId) throws BusinessException {
+        List<Review> reviews = reviewRepository.findByTransactionProductIdOrderByCreatedAtDesc(productId);
+        
+        return reviews.stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
+    }
+    
+    /**
+     * 将Review实体转换为ReviewDTO
+     */
+    @Override
+    public ReviewDTO convertToDTO(Review review) {
+        if (review == null) {
+            return null;
+        }
+        
+        ReviewDTO reviewDTO = new ReviewDTO();
+        BeanUtils.copyProperties(review, reviewDTO);
+        
+        // 设置交易ID
+        reviewDTO.setTransactionId(review.getTransaction().getId());
+        
+        // 设置商品信息
+        reviewDTO.setProductId(review.getTransaction().getProduct().getId());
+        reviewDTO.setProductTitle(review.getTransaction().getProduct().getName());
+        
+        // 设置评价者信息
+        reviewDTO.setReviewerId(review.getReviewer().getId());
+        reviewDTO.setReviewerName(review.getReviewer().getUsername());
+        
+        // 设置被评价者信息
+        reviewDTO.setRevieweeId(review.getReviewee().getId());
+        reviewDTO.setRevieweeName(review.getReviewee().getUsername());
+        
+        return reviewDTO;
+    }
+}
