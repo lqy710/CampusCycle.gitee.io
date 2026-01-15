@@ -246,15 +246,19 @@
                 <!-- 订单商品 -->
                 <div class="order-product">
                   <div class="product-image">
-                    <el-image
-                      :src="transaction.product?.image || ''"
-                      fit="cover"
-                      lazy
-                      :fallback="''"
-                    ></el-image>
-                  </div>
-                  <div class="product-details">
-                    <h4 class="product-title">{{ transaction.product?.title || '未知商品' }}</h4>
+                      <el-image
+                        :src="transaction.productImage || ''"
+                        fit="cover"
+                        lazy
+                        :fallback="''"
+                      >
+                        <template #error>
+                          <div class="no-image-placeholder"></div>
+                        </template>
+                      </el-image>
+                    </div>
+                    <div class="product-details">
+                      <h4 class="product-title">{{ transaction.productName || '未知商品' }}</h4>
                     <div class="product-specs">
                       <span>单价: ¥{{ transaction.price }}</span>
                     </div>
@@ -382,8 +386,6 @@
                   <el-rate
                     v-model="review.rating"
                     disabled
-                    show-score
-                    score-template="{{ review.rating }}"
                   ></el-rate>
                 </div>
                 <div class="review-content">{{ review.content }}</div>
@@ -711,7 +713,24 @@ const loadTransactions = async () => {
     try {
       // 注意：响应拦截器已经将response处理为直接返回数据，所以直接使用response
       const response = await transactionApi.getTransactionList()
-      transactions.value = response.data
+      const transactionsList = response.data
+      
+      // 为每个交易获取商品详情，包括图片信息
+      for (const transaction of transactionsList) {
+        try {
+          // 获取商品详情
+          const product = await productStore.getProductById(transaction.productId)
+          if (product) {
+            // 将商品图片信息添加到交易对象中
+            transaction.productImage = product.images && product.images.length > 0 ? product.images[0] : ''
+          }
+        } catch (error) {
+          console.error(`获取商品${transaction.productId}详情失败:`, error)
+          transaction.productImage = ''
+        }
+      }
+      
+      transactions.value = transactionsList
     } catch (error) {
       console.error('加载交易列表失败:', error)
       ElMessage.error('加载交易列表失败')
@@ -1026,13 +1045,13 @@ onMounted(async () => {
 
 <style scoped>
 .clickable {
-  color: #4F46E5;
+  color: #ff7a00;
   cursor: pointer;
   text-decoration: underline;
 }
 
 .clickable:hover {
-  color: #4338CA;
+  color: #e66a00;
 }
 /* 全局样式 */
 .user-profile {
@@ -1082,7 +1101,7 @@ onMounted(async () => {
 }
 
 .user-avatar {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   font-size: 48px;
   color: white;
   transition: transform 0.3s ease;
@@ -1136,8 +1155,8 @@ onMounted(async () => {
 /* 用户身份 */
 .user-role {
   display: inline-block;
-  background: rgba(79, 70, 229, 0.1);
-  color: #4F46E5;
+  background: rgba(255, 122, 0, 0.1);
+  color: #ff7a00;
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 13px;
@@ -1160,7 +1179,7 @@ onMounted(async () => {
 .stat-number {
   font-size: 20px;
   font-weight: 700;
-  color: #4F46E5;
+  color: #ff7a00;
   display: block;
   line-height: 1.2;
 }
@@ -1183,8 +1202,8 @@ onMounted(async () => {
   width: 100%;
   padding: 12px;
   background: transparent;
-  border: 2px solid #4F46E5;
-  color: #4F46E5;
+  border: 2px solid #ff7a00;
+  color: #ff7a00;
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
@@ -1193,10 +1212,10 @@ onMounted(async () => {
 }
 
 .edit-profile-btn:hover {
-  background: #4F46E5;
+  background: #ff7a00;
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.2);
 }
 
 /* 关注按钮 */
@@ -1244,14 +1263,14 @@ onMounted(async () => {
 
 .nav-item:hover {
   background: #F9FAFB;
-  color: #4F46E5;
-  border-left-color: #4F46E5;
+  color: #ff7a00;
+  border-left-color: #ff7a00;
 }
 
 .nav-item.active {
-  background: linear-gradient(90deg, rgba(79, 70, 229, 0.1) 0%, rgba(79, 70, 229, 0.05) 100%);
-  color: #4F46E5;
-  border-left-color: #4F46E5;
+  background: linear-gradient(90deg, rgba(255, 122, 0, 0.1) 0%, rgba(255, 122, 0, 0.05) 100%);
+  color: #ff7a00;
+  border-left-color: #ff7a00;
   font-weight: 600;
 }
 
@@ -1293,7 +1312,7 @@ onMounted(async () => {
 /* 内容操作按钮 */
 .content-actions .el-button {
   padding: 10px 20px;
-  background: #4F46E5;
+  background: #ff7a00;
   color: white;
   border: none;
   border-radius: 8px;
@@ -1304,9 +1323,9 @@ onMounted(async () => {
 }
 
 .content-actions .el-button:hover {
-  background: #4338CA;
+  background: #e66a00;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.2);
 }
 
 /* 标签面板 */
@@ -1343,7 +1362,7 @@ onMounted(async () => {
 }
 
 .status-filter.active {
-  background: #4F46E5;
+  background: #ff7a00;
   color: white;
 }
 
@@ -1452,7 +1471,7 @@ onMounted(async () => {
 .product-price {
   font-size: 18px;
   font-weight: 600;
-  color: #4F46E5;
+  color: #ff7a00;
 }
 
 /* 商品日期 */
@@ -1485,8 +1504,8 @@ onMounted(async () => {
 }
 
 .status-sold {
-  background: rgba(79, 70, 229, 0.1);
-  color: #4F46E5;
+  background: rgba(255, 122, 0, 0.1);
+  color: #ff7a00;
 }
 
 /* 商品操作按钮组 */
@@ -1514,9 +1533,9 @@ onMounted(async () => {
 }
 
 .action-btn.edit {
-  background: rgba(79, 70, 229, 0.1);
-  color: #4F46E5;
-  border: 1px solid rgba(79, 70, 229, 0.2);
+  background: rgba(255, 122, 0, 0.1);
+  color: #ff7a00;
+  border: 1px solid rgba(255, 122, 0, 0.2);
 }
 
 .action-btn.delete {
@@ -1612,6 +1631,19 @@ onMounted(async () => {
 .order-product .product-image {
   width: 80px;
   height: 80px;
+}
+
+/* 无图片占位符样式 */
+.no-image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 24px;
 }
 
 /* 订单商品详情 */
@@ -1718,7 +1750,7 @@ onMounted(async () => {
 
 /* 评价链接 */
 .review-meta a {
-  color: #409EFF;
+  color: #ff7a00;
   text-decoration: none;
 }
 

@@ -192,7 +192,7 @@
   - 集成测试
   - 系统测试
 
-- 🚧 **部署上线阶段**（进行中）
+- ✅ **部署上线阶段**（已完成）
   - 服务器部署
   - 系统上线
   - 运维监控
@@ -235,24 +235,64 @@
 - 项目需求文档（project_requirements.md）
 - 技术架构文档（technical_architecture.md）
 - 数据库设计文档（database_design.md）
+- 数据库初始化脚本（database_init.sql.md）
 - 前端源代码（/frontend/src）
 - 后端源代码（/backend/src）
 - 测试报告
 - API设计文档（api_design.md）
-
-🚧 进行中：
 - 项目部署文档
 - 用户使用手册
 
 📦 项目源码结构：
 ```
 CampusCycle/
-├── frontend/          # 前端源代码
-│   ├── src/           # Vue 3 源代码
-│   ├── public/        # 静态资源
-│   └── package.json   # 前端依赖
-├── backend/           # 后端源代码
-│   ├── src/           # Spring Boot 源代码
-│   └── pom.xml        # Maven 依赖
-└── docs/              # 项目文档
+├── frontend/                 # 前端应用
+│   ├── public/               # 静态资源
+│   ├── src/                  # 源代码
+│   │   ├── api/              # API服务
+│   │   ├── assets/           # 资源文件
+│   │   ├── components/       # 公共组件
+│   │   ├── router/           # 路由配置
+│   │   ├── stores/           # 状态管理
+│   │   ├── views/            # 页面组件
+│   │   ├── App.vue           # 根组件
+│   │   └── main.js           # 入口文件
+│   ├── dist/                 # 构建输出目录
+│   ├── .gitignore            # Git忽略文件
+│   ├── index.html            # HTML入口
+│   ├── package.json          # 项目配置
+│   └── vite.config.js        # Vite配置
+├── backend/                  # 后端应用
+│   ├── src/                  # 源代码
+│   │   ├── main/             # 主代码
+│   │   │   ├── java/         # Java代码
+│   │   │   │   └── com/      # 公司/组织名
+│   │   │   │       └── campuscycle/  # 项目名
+│   │   │   │           ├── common/     # 通用类
+│   │   │   │           ├── config/     # 配置类
+│   │   │   │           ├── controller/ # 控制器
+│   │   │   │           ├── dto/        # 数据传输对象
+│   │   │   │           ├── entity/     # 实体类
+│   │   │   │           ├── init/       # 数据初始化
+│   │   │   │           ├── repository/ # 数据访问
+│   │   │   │           ├── security/   # 安全配置
+│   │   │   │           ├── service/    # 业务逻辑（包括AI服务）
+│   │   │   │           ├── utils/      # 工具类
+│   │   │   │           └── CampusCycleApplication.java # 启动类
+│   │   │   └── resources/    # 资源文件
+│   │   │       ├── static/   # 静态资源
+│   │   │       │   └── upload/ # 文件上传目录
+│   │   │       └── application.properties # 应用配置
+│   │   └── test/             # 测试代码
+│   ├── uploads/              # 文件上传目录
+│   ├── build.gradle          # Gradle构建脚本
+│   ├── gradlew               # Gradle包装器（Linux/Mac）
+│   ├── gradlew.bat           # Gradle包装器（Windows）
+│   ├── settings.gradle       # Gradle设置
+│   └── .gitignore            # Git忽略文件
+├── project_requirements.md   # 项目需求文档
+├── technical_architecture.md # 技术架构文档
+├── database_design.md        # 数据库设计文档
+├── database_init.sql.md      # 数据库初始化脚本
+└── README.md                 # 项目README
 ```

@@ -265,7 +265,8 @@ const handleSocialLogin = (type) => {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(rgba(255, 230, 200, 0.85), rgba(255, 230, 200, 0.85)), url('https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat fixed;
+  background-color: #ffe6c8;
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   overflow: hidden;
@@ -368,7 +369,7 @@ const handleSocialLogin = (type) => {
 
 /* 品牌展示区域 */
 .login-header {
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   padding: 40px 40px 20px 40px;
   text-align: center;
   color: white;
@@ -469,13 +470,13 @@ const handleSocialLogin = (type) => {
 
 /* 输入框聚焦状态 */
 .login-input:focus {
-  border-color: #4F46E5;
+  border-color: #ff7a00;
   background: #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
 }
 
 .login-input:focus .el-input__prefix {
-  color: #4F46E5;
+  color: #ff7a00;
 }
 
 /* 输入框悬停状态 */
@@ -577,12 +578,12 @@ const handleSocialLogin = (type) => {
 
 /* 自定义复选框样式 */
 .remember-checkbox .el-checkbox__input.is-checked .el-checkbox__inner {
-  background-color: #4F46E5;
-  border-color: #4F46E5;
+  background-color: #ff7a00;
+  border-color: #ff7a00;
 }
 
 .remember-checkbox .el-checkbox__input.is-checked+.el-checkbox__label {
-  color: #4F46E5;
+  color: #ff7a00;
 }
 
 .forgot-password {
@@ -590,7 +591,7 @@ const handleSocialLogin = (type) => {
 }
 
 .forgot-link {
-  color: #4F46E5;
+  color: #ff7a00;
   text-decoration: none;
   transition: all 0.3s ease;
   font-weight: 500;
@@ -598,7 +599,7 @@ const handleSocialLogin = (type) => {
 
 .forgot-link:hover {
   text-decoration: underline;
-  color: #3730A3;
+  color: #ff9533;
 }
 
 /* 登录按钮 */
@@ -609,7 +610,7 @@ const handleSocialLogin = (type) => {
 .login-button {
   width: 100%;
   padding: 18px;
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   border: none;
   border-radius: 12px;
@@ -619,7 +620,7 @@ const handleSocialLogin = (type) => {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 4px 16px rgba(255, 122, 0, 0.2);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -630,14 +631,14 @@ const handleSocialLogin = (type) => {
 /* 登录按钮悬停状态 */
 .login-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px rgba(79, 70, 229, 0.3);
-  background: linear-gradient(135deg, #5B21B6 0%, #4F46E5 100%);
+  box-shadow: 0 12px 24px rgba(255, 122, 0, 0.3);
+  background: linear-gradient(135deg, #ff9533 0%, #ff7a00 100%);
 }
 
 /* 登录按钮激活状态 */
 .login-button:active {
   transform: translateY(0);
-  box-shadow: 0 4px 8px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 8px rgba(255, 122, 0, 0.3);
 }
 
 /* 登录按钮加载状态 */
@@ -738,7 +739,7 @@ const handleSocialLogin = (type) => {
 }
 
 .register-btn {
-  color: #4F46E5;
+  color: #ff7a00;
   font-weight: 600;
   text-decoration: none;
   margin-left: 8px;
@@ -754,12 +755,12 @@ const handleSocialLogin = (type) => {
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   transition: width 0.3s ease;
 }
 
 .register-btn:hover {
-  color: #3730A3;
+  color: #ff9533;
   text-decoration: none;
 }
 

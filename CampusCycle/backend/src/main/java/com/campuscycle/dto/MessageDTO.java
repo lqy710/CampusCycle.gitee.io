@@ -22,6 +22,8 @@ public class MessageDTO {
     
     private String content;
     
+    private Long transactionId;
+    
     private Integer isRead;
     
     private Date createdAt;

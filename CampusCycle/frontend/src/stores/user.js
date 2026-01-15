@@ -142,10 +142,15 @@ const useUserStore = defineStore('user', {
     },
     
     // 初始化用户信息
-    initUserInfo() {
-      const userInfo = localStorage.getItem('userInfo')
-      if (userInfo) {
-        this.userInfo = JSON.parse(userInfo)
+    async initUserInfo() {
+      // 检查是否有token
+      if (this.token) {
+        // 调用getUserInfo方法验证token有效性
+        await this.getUserInfo()
+      } else {
+        // 没有token，确保用户状态为未登录
+        this.userInfo = null
+        this.isLoggedIn = false
       }
     }
   }

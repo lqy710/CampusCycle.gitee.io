@@ -26,10 +26,14 @@ public class EmailService {
     public void sendVerificationCode(String toEmail, String code) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
-        message.setSubject("校园闲置平台 - 密码重置验证码");
+        message.setSubject("校园闲置平台 - 验证码");
         message.setText("你的验证码是：" + code + "，有效期5分钟，请尽快使用。");
         message.setTo(toEmail);
         
-        mailSender.send(message);
+        try {
+            mailSender.send(message);
+        } catch (Exception e) {
+            throw new RuntimeException("邮件发送失败，请稍后重试", e);
+        }
     }
 }

@@ -208,9 +208,11 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Star, StarFilled, Box, ArrowUp, ArrowDown } from '@element-plus/icons-vue'
 import useProductStore from '../stores/product'
+import useUserStore from '../stores/user'
 
 const router = useRouter()
 const productStore = useProductStore()
+const userStore = useUserStore()
 
 // 数据
 const searchKeyword = ref('')
@@ -305,6 +307,11 @@ const handleSearch = () => {
 
 // 收藏功能（模拟）
 const toggleFavorite = (product) => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
   product.isFavorite = !product.isFavorite
   ElMessage.success(product.isFavorite ? '已收藏' : '已取消收藏')
 }
@@ -493,6 +500,10 @@ onMounted(async () => {
   max-width: 1400px;
   margin: 0 auto;
   padding: 20px;
+  background-color: rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 }
 
 .search-bar {
@@ -510,7 +521,7 @@ onMounted(async () => {
 /* 筛选工具栏样式 */
 .filter-toolbar {
   margin-bottom: 30px;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.85);
   border-radius: 12px;
   border: 1px solid #E5E7EB;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -519,6 +530,7 @@ onMounted(async () => {
   flex-wrap: wrap;
   gap: 16px;
   align-items: center;
+  backdrop-filter: blur(10px);
 }
 
 /* 分类标签按钮组 */
@@ -545,18 +557,18 @@ onMounted(async () => {
 }
 
 .category-btn:hover {
-  border-color: #4F46E5;
-  color: #4F46E5;
+  border-color: #ff7a00;
+  color: #ff7a00;
   transform: translateY(-2px);
-  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4px 6px -1px rgba(255, 122, 0, 0.1);
 }
 
 .category-btn.active {
-  border-color: #4F46E5;
-  background: #4F46E5;
+  border-color: #ff7a00;
+  background: #ff7a00;
   color: #FFFFFF;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.2);
 }
 
 /* 下拉筛选器组 */
@@ -612,9 +624,9 @@ onMounted(async () => {
 /* 重置按钮 */
 .reset-btn {
   padding: 10px 20px;
-  border: 1px solid #D1D5DB;
-  background: #FFFFFF;
-  color: #6B7280;
+  border: 1px solid #ffd9b3;
+  background: rgba(255, 255, 255, 0.9);
+  color: #ff7a00;
   border-radius: 8px;
   font-size: 14px;
   cursor: pointer;
@@ -622,9 +634,9 @@ onMounted(async () => {
 }
 
 .reset-btn:hover {
-  border-color: #EF4444;
-  color: #EF4444;
-  background: rgba(239, 68, 68, 0.05);
+  border-color: #ff7a00;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 /* 高级筛选展开/收起按钮 */
@@ -634,7 +646,7 @@ onMounted(async () => {
   gap: 6px;
   background: none;
   border: none;
-  color: #4F46E5;
+  color: #ff7a00;
   font-size: 14px;
   cursor: pointer;
   padding: 8px;
@@ -643,17 +655,18 @@ onMounted(async () => {
 }
 
 .advanced-filter-toggle:hover {
-  background: rgba(79, 70, 229, 0.05);
+  background: rgba(255, 122, 0, 0.05);
 }
 
 /* 高级筛选面板 */
 .advanced-filter-panel {
-  background: #F9FAFB;
+  background: rgba(255, 255, 255, 0.85);
   border-radius: 12px;
   margin-bottom: 30px;
   overflow: hidden;
   border: 1px solid #E5E7EB;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  backdrop-filter: blur(10px);
 }
 
 .advanced-filter-content {
@@ -697,6 +710,20 @@ onMounted(async () => {
   margin-top: 20px;
   padding-top: 20px;
   border-top: 1px solid #E5E7EB;
+}
+
+/* 状态标签样式 */
+.status-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 0 0 0 12px;
+  z-index: 10;
 }
 
 /* 移动端响应式 */
@@ -812,12 +839,13 @@ onMounted(async () => {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: 12px;
   overflow: hidden;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.85);
   border: 1px solid #E5E7EB;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
   min-height: 400px;
   opacity: 0;
   animation: fadeInUp 0.6s ease-out forwards;
+  backdrop-filter: blur(10px);
 }
 
 .product-card:nth-child(1) { animation-delay: 0.1s; }
@@ -946,8 +974,8 @@ onMounted(async () => {
 /* 分类标签样式 */
 .category-tag {
   display: inline-block;
-  background: rgba(79, 70, 229, 0.1);
-  color: #4F46E5;
+  background: rgba(255, 122, 0, 0.1);
+  color: #ff7a00;
   font-size: 11px;
   padding: 3px 10px;
   border-radius: 12px;
@@ -987,7 +1015,7 @@ onMounted(async () => {
 }
 
 .price {
-  color: #4F46E5;
+  color: #ff7a00;
   font-size: 22px;
   font-weight: 800;
 }
@@ -1003,7 +1031,7 @@ onMounted(async () => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #818CF8;
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -1031,6 +1059,15 @@ onMounted(async () => {
   color: #9CA3AF;
 }
 
+/* 信用等级标签 */
+.credit {
+  background: rgba(255, 122, 0, 0.1);
+  color: #ff7a00;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
 .publish-time {
   display: flex;
   align-items: center;
@@ -1042,7 +1079,7 @@ onMounted(async () => {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #10B981;
+  background: #ff7a00;
 }
 
 /* 快速操作按钮样式 */
@@ -1142,25 +1179,25 @@ onMounted(async () => {
 
 :deep(.el-pagination__btn:hover:not(.is-disabled)) {
   background: #F9FAFB;
-  color: #4F46E5;
-  border-color: #4F46E5;
+  color: #ff7a00;
+  border-color: #ff7a00;
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 2px 4px rgba(255, 122, 0, 0.1);
 }
 
 /* 当前页按钮 */
 :deep(.el-pagination__item.is-current) {
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #e66a00 100%);
   color: #FFFFFF;
   border: none;
   font-weight: 600;
-  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4px 6px -1px rgba(255, 122, 0, 0.2), 0 2px 4px -1px rgba(255, 122, 0, 0.1);
 }
 
 :deep(.el-pagination__item.is-current:hover) {
-  background: linear-gradient(135deg, #4338CA 0%, #312E81 100%);
+  background: linear-gradient(135deg, #e66a00 0%, #cc5f00 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 8px -1px rgba(79, 70, 229, 0.3), 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 6px 8px -1px rgba(255, 122, 0, 0.3), 0 4px 6px -1px rgba(255, 122, 0, 0.2);
 }
 
 /* 禁用按钮 */
@@ -1198,10 +1235,10 @@ onMounted(async () => {
 :deep(.el-pagination__prev:hover:not(.is-disabled)),
 :deep(.el-pagination__next:hover:not(.is-disabled)) {
   background: #F9FAFB;
-  border-color: #4F46E5;
-  color: #4F46E5;
+  border-color: #ff7a00;
+  color: #ff7a00;
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 2px 4px rgba(255, 122, 0, 0.1);
 }
 
 :deep(.el-pagination__prev:active:not(.is-disabled)),
@@ -1256,8 +1293,8 @@ onMounted(async () => {
 }
 
 :deep(.el-pagination__jump .el-input__wrapper.is-focus) {
-  border-color: #4F46E5;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.1);
 }
 
 /* 页面大小选择器 */
@@ -1286,8 +1323,8 @@ onMounted(async () => {
 }
 
 :deep(.el-pagination__sizes .el-input__wrapper.is-focus) {
-  border-color: #4F46E5;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.1);
 }
 
 /* 统计信息 */
@@ -1299,7 +1336,7 @@ onMounted(async () => {
 
 :deep(.el-pagination__total .current-page) {
   font-weight: 600;
-  color: #4F46E5;
+  color: #ff7a00;
 }
 
 /* 移动端优化 */
@@ -1364,7 +1401,7 @@ onMounted(async () => {
   width: 20px;
   height: 20px;
   margin: -10px 0 0 -10px;
-  border: 2px solid #4F46E5;
+  border: 2px solid #ff7a00;
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;

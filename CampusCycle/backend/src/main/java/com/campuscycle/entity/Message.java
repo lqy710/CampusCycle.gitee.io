@@ -38,6 +38,12 @@ public class Message {
     private String content;
     
     /**
+     * 交易ID（如果是交易相关消息）
+     */
+    @Column(name = "transaction_id")
+    private Long transactionId;
+    
+    /**
      * 是否已读
      */
     @Column(name = "is_read", nullable = false, columnDefinition = "tinyint default 0")

@@ -1,0 +1,109 @@
+/* Element Plus 主题定制 */
+:root {
+  --el-color-primary: #ff7a00;
+  --el-color-primary-light-3: #ff9533;
+  --el-color-primary-light-5: #ffad66;
+  --el-color-primary-light-7: #ffc499;
+  --el-color-primary-light-8: #ffd9b3;
+  --el-color-primary-light-9: #ffe6c8;
+  --el-color-primary-dark-2: #e66a00;
+}
+
+/* 按钮样式覆盖 */
+.el-button--primary {
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%) !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.el-button--primary:hover {
+  background: linear-gradient(135deg, #e66a00 0%, #ff7a00 100%) !important;
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.4) !important;
+  transform: translateY(-2px) !important;
+}
+
+.el-button--primary:active {
+  transform: translateY(0) !important;
+  box-shadow: 0 2px 8px rgba(255, 122, 0, 0.3) !important;
+}
+
+/* 输入框聚焦样式 */
+.el-input__wrapper.is-focus {
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.2) !important;
+  border-color: #ff7a00 !important;
+}
+
+/* 复选框选中样式 */
+.el-checkbox__input.is-checked .el-checkbox__inner {
+  background-color: #ff7a00 !important;
+  border-color: #ff7a00 !important;
+}
+
+/* 单选按钮选中样式 */
+.el-radio__input.is-checked .el-radio__inner {
+  background-color: #ff7a00 !important;
+  border-color: #ff7a00 !important;
+}
+
+/* 标签样式 */
+.el-tag {
+  background-color: rgba(255, 122, 0, 0.1) !important;
+  color: #ff7a00 !important;
+  border-color: rgba(255, 122, 0, 0.2) !important;
+}
+
+/* 滑块样式 */
+.el-slider__bar {
+  background-color: #ff7a00 !important;
+}
+
+.el-slider__button {
+  border-color: #ff7a00 !important;
+}
+
+.el-slider__button:hover,
+.el-slider__button.dragging {
+  border-color: #ff9533 !important;
+  box-shadow: 0 0 0 5px rgba(255, 122, 0, 0.1) !important;
+}
+
+/* 分页样式 */
+.el-pagination__item.is-current {
+  background-color: #ff7a00 !important;
+  border-color: #ff7a00 !important;
+}
+
+/* 下拉菜单样式 */
+.el-dropdown-menu__item:hover {
+  background-color: rgba(255, 122, 0, 0.1) !important;
+  color: #ff7a00 !important;
+}
+
+/* 菜单样式 */
+.el-menu-item.is-active {
+  color: #ff7a00 !important;
+}
+
+.el-menu-item.is-active::after {
+  border-right-color: #ff7a00 !important;
+}
+
+/* 面包屑样式 */
+.el-breadcrumb__item:last-child .el-breadcrumb__inner {
+  color: #ff7a00 !important;
+}
+
+/* 步骤条样式 */
+.el-step__title.is-finish {
+  color: #ff7a00 !important;
+}
+
+.el-step__icon.is-finish {
+  background-color: #ff7a00 !important;
+  border-color: #ff7a00 !important;
+}
+
+.el-step__line.is-finish {
+  background-color: #ff7a00 !important;
+}

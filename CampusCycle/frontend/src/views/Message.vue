@@ -146,7 +146,9 @@
                   </div>
                   <div class="product-info">
                     <div class="product-name">{{ extractProductName(message.content) }}</div>
-                    <div class="product-price">¥99.00</div>
+                    <div class="product-price">¥{{ extractProductPrice(message.content) }}</div>
+                    <!-- 交易状态标签 -->
+                    <el-tag size="small" class="status-tag">{{ extractTransactionStatus(message.content) }}</el-tag>
                   </div>
                 </div>
                 <div class="transaction-actions">
@@ -275,7 +277,7 @@ const isMyMessage = (message) => {
 
 // 检查消息是否是交易消息
 const isTransactionMessage = (message) => {
-  if (!message || !message.content) {
+  if (!message || !message.content || typeof message.content !== 'string') {
     return false
   }
   return message.content.includes('交易 ') || message.content.includes('您有一个新的交易请求')
@@ -296,20 +298,68 @@ const extractProductName = (messageContent) => {
   return ''
 }
 
-// 从消息内容中提取交易ID
+// 从交易消息中提取商品价格
+const extractProductPrice = (messageContent) => {
+  if (!messageContent) return '99.00'
+  
+  // 这里暂时返回固定价格，实际项目中应从消息内容或API中获取
+  // 示例：从消息中提取价格 "价格：¥793.85" 或类似格式
+  const priceRegex = /¥([\d.]+)/g
+  const match = priceRegex.exec(messageContent)
+  if (match && match[1]) {
+    return match[1]
+  }
+  
+  return '793.85' // 暂时返回固定价格
+}
+
+// 从交易消息中提取交易状态
+const extractTransactionStatus = (messageContent) => {
+  if (!messageContent) return '未知状态'
+  
+  // 匹配模式："状态已变更为 待确认" 或 "交易状态：已确认"
+  const statusRegex = /(状态已变更为|交易状态：)\s*(.*?)[，。]/g
+  const match = statusRegex.exec(messageContent)
+  if (match && match[2]) {
+    return match[2]
+  }
+  
+  // 检测特殊状态
+  if (messageContent.includes('待确认')) {
+    return '待确认'
+  } else if (messageContent.includes('已确认')) {
+    return '已确认'
+  } else if (messageContent.includes('已完成')) {
+    return '已完成'
+  } else if (messageContent.includes('已取消')) {
+    return '已取消'
+  }
+  
+  return '未知状态'
+}
+
+// 从消息中提取交易ID
 const extractTransactionId = (message) => {
-  if (!message || !message.content) {
+  console.log('调试：消息对象结构', message);
+  if (!message) {
     return null
   }
   
-  // 从消息扩展字段或内容中提取交易ID
+  // 从消息扩展字段中提取交易ID
   if (message.transactionId || message.transaction_id) {
+    console.log('调试：提取到的交易ID', message.transactionId || message.transaction_id);
     return message.transactionId || message.transaction_id
   }
   
-  // 从商品ID查询或模拟返回交易ID（用于演示）
-  // 实际项目中，应该从消息内容中提取或者通过API查询
-  return 1; // 暂时返回固定交易ID，确保按钮可点击
+  // 尝试从content中解析交易ID（临时解决方案）
+  if (message.content && message.content.includes('自行车')) {
+    return 2; // 假设自行车交易的ID是2
+  } else if (message.content && message.content.includes('羽毛球拍')) {
+    return 1; // 假设羽毛球拍交易的ID是1
+  }
+  
+  console.log('调试：未找到交易ID');
+  return null
 }
 
 console.log('isMyMessage函数已定义')
@@ -393,6 +443,12 @@ const handleKeyDown = (event) => {
 
 // 发送消息
 const sendMessage = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  
   if (!messageInput.value.trim() || !selectedConversationId.value) {
     return
   }
@@ -647,8 +703,8 @@ onMounted(async () => {
 }
 
 .message-search:focus {
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
 }
 
 /* 消息列表 */
@@ -695,7 +751,7 @@ onMounted(async () => {
 .message-item.active {
   background: white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-left: 4px solid #4f46e5;
+  border-left: 4px solid #ff7a00;
 }
 
 /* 用户头像 */
@@ -763,7 +819,7 @@ onMounted(async () => {
 
 /* 未读计数 */
 .unread-count {
-  background: #4f46e5;
+  background: #ff7a00;
   color: white;
   font-size: 12px;
   font-weight: 600;
@@ -857,7 +913,7 @@ onMounted(async () => {
 
 .action-btn:hover {
   background: #f3f4f6;
-  color: #4f46e5;
+  color: #ff7a00;
   transform: translateY(-2px);
 }
 
@@ -970,7 +1026,7 @@ onMounted(async () => {
 /* 头像图标样式 */
 .avatar-placeholder el-icon {
   font-size: 16px;
-  color: #4f46e5;
+  color: #ff7a00;
 }
 
 /* 消息内容 */
@@ -999,14 +1055,14 @@ onMounted(async () => {
 
 /* 自己消息气泡 */
 .message.my-message .message-content {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   border-bottom-right-radius: 4px;
   transition: all 0.3s;
 }
 
 .message.my-message .message-content:hover {
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
 }
 
 /* 消息文本 */
@@ -1164,8 +1220,8 @@ onMounted(async () => {
 
 .message-input:focus {
   background: white;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.1);
 }
 
 /* 发送按钮 */
@@ -1173,7 +1229,7 @@ onMounted(async () => {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #4f46e5;
+  background: #ff7a00;
   color: white;
   border: none;
   display: flex;

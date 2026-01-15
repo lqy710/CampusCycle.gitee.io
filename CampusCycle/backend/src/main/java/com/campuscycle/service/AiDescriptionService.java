@@ -544,16 +544,16 @@ public class AiDescriptionService {
             log.info("开始根据商品名称'{}'和AI返回分类'{}'匹配最终分类", lowerProductName, aiCategory);
             
             // 优先根据商品名称确定分类，确保准确性
-            if (lowerProductName.contains("书") || lowerProductName.contains("课本") || lowerProductName.contains("教材") || 
-                lowerProductName.contains("书籍") || lowerProductName.contains("笔记本") || lowerProductName.contains("本子") ||
-                lowerProductName.contains("笔") || lowerProductName.contains("文具")) {
-                recognitionResult.setCategory("图书文具");
-                log.info("根据商品名称匹配到分类: 图书文具");
-            } else if (lowerProductName.contains("手机") || lowerProductName.contains("电脑") || lowerProductName.contains("平板") || 
-                       lowerProductName.contains("耳机") || lowerProductName.contains("电子") || lowerProductName.contains("数码") ||
-                       lowerProductName.contains("watch") || lowerProductName.contains("watch")) {
+            if (lowerProductName.contains("手机") || lowerProductName.contains("电脑") || lowerProductName.contains("平板") || 
+                lowerProductName.contains("耳机") || lowerProductName.contains("电子") || lowerProductName.contains("数码") ||
+                lowerProductName.contains("watch") || lowerProductName.contains("watch")) {
                 recognitionResult.setCategory("电子数码");
                 log.info("根据商品名称匹配到分类: 电子数码");
+            } else if (lowerProductName.contains("书") || lowerProductName.contains("课本") || lowerProductName.contains("教材") || 
+                       lowerProductName.contains("书籍") || lowerProductName.contains("笔记本") || lowerProductName.contains("本子") ||
+                       lowerProductName.contains("笔") || lowerProductName.contains("文具")) {
+                recognitionResult.setCategory("图书文具");
+                log.info("根据商品名称匹配到分类: 图书文具");
             } else if (lowerProductName.contains("衣服") || lowerProductName.contains("鞋") || lowerProductName.contains("包") || 
                        lowerProductName.contains("服装") || lowerProductName.contains("服饰")) {
                 recognitionResult.setCategory("服装鞋包");
@@ -587,12 +587,12 @@ public class AiDescriptionService {
             recognitionResult.setName(aiResponse);
             
             String responseLower = aiResponse.toLowerCase();
-            if (responseLower.contains("书") || responseLower.contains("课本") || responseLower.contains("教材") || 
-                responseLower.contains("书籍") || responseLower.contains("笔记本") || responseLower.contains("本子") ||
-                responseLower.contains("book")) {
-                recognitionResult.setCategory("图书文具");
-            } else if (responseLower.contains("电子") || responseLower.contains("手机") || responseLower.contains("电脑")) {
+            if (responseLower.contains("电子") || responseLower.contains("手机") || responseLower.contains("电脑")) {
                 recognitionResult.setCategory("电子数码");
+            } else if (responseLower.contains("书") || responseLower.contains("课本") || responseLower.contains("教材") || 
+                       responseLower.contains("书籍") || responseLower.contains("笔记本") || responseLower.contains("本子") ||
+                       responseLower.contains("book")) {
+                recognitionResult.setCategory("图书文具");
             } else if (responseLower.contains("运动") || responseLower.contains("健身")) {
                 recognitionResult.setCategory("运动户外");
             } else if (responseLower.contains("衣服") || responseLower.contains("鞋") || responseLower.contains("包")) {

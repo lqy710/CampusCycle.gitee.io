@@ -18,9 +18,9 @@
           ></el-option>
         </el-select>
         <div class="search-input-wrapper" style="position: relative; flex: 1;">
-          <el-icon class="search-icon" style="position: absolute; left: 24px; top: 50%; transform: translateY(-50%); color: #4f46e5; font-size: 24px; transition: transform 0.3s;">
-            <Search />
-          </el-icon>
+          <el-icon class="search-icon" style="position: absolute; left: 24px; top: 50%; transform: translateY(-50%); color: #ff7a00; font-size: 24px; transition: transform 0.3s;">
+              <Search />
+            </el-icon>
           <el-input
             ref="searchInput"
             v-model="searchForm.keyword"
@@ -32,12 +32,12 @@
             autofocus
           ></el-input>
           <el-button 
-            type="primary" 
-            @click="handleSearch"
-            style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #4f46e5; color: white; border: none; border-radius: 12px; padding: 12px 28px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s;"
-          >
-            搜索
-          </el-button>
+              type="primary" 
+              @click="handleSearch"
+              style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #ff7a00; color: white; border: none; border-radius: 12px; padding: 12px 28px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s;"
+            >
+              搜索
+            </el-button>
         </div>
       </div>
     </div>
@@ -253,6 +253,7 @@
 import { ref, onMounted, watch, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import useProductStore from '../stores/product'
+import useUserStore from '../stores/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Star, StarFilled, Box, Search } from '@element-plus/icons-vue'
 import axios from 'axios'
@@ -260,6 +261,7 @@ import axios from 'axios'
 const router = useRouter()
 const route = useRoute()
 const productStore = useProductStore()
+const userStore = useUserStore()
 
 // 数据
 const searchForm = ref({
@@ -376,6 +378,11 @@ const getProductImage = (product) => {
 
 // 收藏功能（模拟）
 const toggleFavorite = (product) => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
   product.isFavorite = !product.isFavorite
   ElMessage.success(product.isFavorite ? '已收藏' : '已取消收藏')
 }
@@ -404,10 +411,8 @@ const resetFilters = () => {
 const loadHotKeywords = async () => {
   try {
     const result = await axios.get('/search/hot?limit=10')
-    // 检查响应格式
-    if (result && result.code === 200) {
-      hotKeywords.value = result.data
-    }
+    // 由于axios拦截器已经处理了响应，直接使用result
+    hotKeywords.value = result
     
     // 如果没有热门搜索关键词，添加默认关键词
     if (hotKeywords.value.length === 0) {
@@ -449,10 +454,8 @@ const loadHotKeywords = async () => {
 const loadSearchHistory = async () => {
   try {
     const result = await axios.get('/search/history')
-    // 检查响应格式
-    if (result && result.code === 200) {
-      searchHistory.value = result.data
-    }
+    // 由于axios拦截器已经处理了响应，直接使用result
+    searchHistory.value = result
   } catch (error) {
     console.error('获取搜索历史失败:', error)
   }
@@ -466,13 +469,9 @@ const clearSearchHistory = () => {
     type: 'warning'
   }).then(async () => {
     try {
-    const result = await axios.delete('/search/history')
-    if (result && result.code === 200) {
-      searchHistory.value = []
-      ElMessage.success('搜索历史已清空')
-    } else {
-      ElMessage.error('清空搜索历史失败')
-    }
+    await axios.delete('/search/history')
+    searchHistory.value = []
+    ElMessage.success('搜索历史已清空')
     } catch (error) {
       console.error('清空搜索历史失败:', error)
       ElMessage.error('清空搜索历史失败')
@@ -486,13 +485,9 @@ const clearSearchHistory = () => {
 const deleteSingleHistory = async (index) => {
   try {
     const historyItem = searchHistory.value[index]
-    const result = await axios.delete(`/search/history/${historyItem.id}`)
-    if (result && result.code === 200) {
-      searchHistory.value.splice(index, 1)
-      ElMessage.success('删除成功')
-    } else {
-      ElMessage.error('删除失败')
-    }
+    await axios.delete(`/search/history/${historyItem.id}`)
+    searchHistory.value.splice(index, 1)
+    ElMessage.success('删除成功')
   } catch (error) {
     console.error('删除搜索历史失败:', error)
     ElMessage.error('删除失败')
@@ -626,10 +621,10 @@ onMounted(async () => {
 
 /* 搜索输入容器 - 头部区域 */
 .search-input-container {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
   padding: 60px 20px 40px 20px;
   border-radius: 0 0 24px 24px;
-  color: white;
+  color: #ff7a00;
   text-align: center;
   margin-bottom: 0;
   position: relative;
@@ -865,7 +860,7 @@ onMounted(async () => {
   left: 24px;
   top: 50%;
   transform: translateY(-50%);
-  color: #4f46e5;
+  color: #ff7a00;
   font-size: 24px;
   transition: transform 0.3s;
   z-index: 10;
@@ -1023,15 +1018,15 @@ onMounted(async () => {
 }
 
 .result-count .highlight {
-  color: #4f46e5;
+  color: #ff7a00;
   font-weight: 600;
 }
 
 /* 重置按钮 */
 .reset-btn {
   background: transparent;
-  border: 1px solid #e5e7eb;
-  color: #6b7280;
+  border: 1px solid #ffd9b3;
+  color: #ff7a00;
   padding: 6px 16px;
   border-radius: 8px;
   font-size: 14px;
@@ -1040,9 +1035,9 @@ onMounted(async () => {
 }
 
 .reset-btn:hover {
-  border-color: #ef4444;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.05);
+  border-color: #ff7a00;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 /* 移动端响应式 */
@@ -1256,7 +1251,7 @@ onMounted(async () => {
   position: absolute;
   top: 0;
   right: 0;
-  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   font-size: 11px;
   font-weight: bold;
@@ -1288,8 +1283,8 @@ onMounted(async () => {
 /* 分类标签样式 */
 .category-tag {
   display: inline-block;
-  background: rgba(79, 70, 229, 0.1);
-  color: #4F46E5;
+  background: rgba(255, 122, 0, 0.1);
+  color: #ff7a00;
   font-size: 11px;
   padding: 3px 10px;
   border-radius: 12px;
@@ -1329,7 +1324,7 @@ onMounted(async () => {
 }
 
 .price {
-  color: #4F46E5;
+  color: #ff7a00;
   font-size: 22px;
   font-weight: 800;
 }
@@ -1345,7 +1340,7 @@ onMounted(async () => {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #818CF8;
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   font-size: 14px;
   font-weight: 600;
@@ -1384,7 +1379,7 @@ onMounted(async () => {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #10B981;
+  background: #ff7a00;
 }
 
 /* 快速操作按钮样式 */
@@ -1484,25 +1479,25 @@ onMounted(async () => {
 
 :deep(.el-pagination__btn:hover:not(.is-disabled)) {
   background: #F9FAFB;
-  color: #4F46E5;
-  border-color: #4F46E5;
+  color: #ff7a00;
+  border-color: #ff7a00;
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 2px 4px rgba(255, 122, 0, 0.1);
 }
 
 /* 当前页按钮 */
 :deep(.el-pagination__item.is-current) {
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: #FFFFFF;
   border: none;
   font-weight: 600;
-  box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2), 0 2px 4px -1px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4px 6px -1px rgba(255, 122, 0, 0.2), 0 2px 4px -1px rgba(255, 122, 0, 0.1);
 }
 
 :deep(.el-pagination__item.is-current:hover) {
-  background: linear-gradient(135deg, #4338CA 0%, #312E81 100%);
+  background: linear-gradient(135deg, #ff9533 0%, #ff7a00 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 8px -1px rgba(79, 70, 229, 0.3), 0 4px 6px -1px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 6px 8px -1px rgba(255, 122, 0, 0.3), 0 4px 6px -1px rgba(255, 122, 0, 0.2);
 }
 
 /* 禁用按钮 */
@@ -1540,10 +1535,10 @@ onMounted(async () => {
 :deep(.el-pagination__prev:hover:not(.is-disabled)),
 :deep(.el-pagination__next:hover:not(.is-disabled)) {
   background: #F9FAFB;
-  border-color: #4F46E5;
-  color: #4F46E5;
+  border-color: #ff7a00;
+  color: #ff7a00;
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 2px 4px rgba(255, 122, 0, 0.1);
 }
 
 :deep(.el-pagination__prev:active:not(.is-disabled)),
@@ -1598,8 +1593,8 @@ onMounted(async () => {
 }
 
 :deep(.el-pagination__jump .el-input__wrapper.is-focus) {
-  border-color: #4F46E5;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.1);
 }
 
 /* 页面大小选择器 */
@@ -1628,8 +1623,8 @@ onMounted(async () => {
 }
 
 :deep(.el-pagination__sizes .el-input__wrapper.is-focus) {
-  border-color: #4F46E5;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.1);
 }
 
 /* 统计信息 */
@@ -1641,7 +1636,7 @@ onMounted(async () => {
 
 :deep(.el-pagination__total .current-page) {
   font-weight: 600;
-  color: #4F46E5;
+  color: #ff7a00;
 }
 
 /* 移动端优化 */
@@ -1753,7 +1748,7 @@ onMounted(async () => {
 
 .empty .el-empty__primary-button {
   padding: 14px 32px;
-  background: #4f46e5;
+  background: #ff7a00;
   color: white;
   border: none;
   border-radius: 12px;
@@ -1764,8 +1759,8 @@ onMounted(async () => {
 }
 
 .empty .el-empty__primary-button:hover {
-  background: #4338ca;
+  background: #ff9533;
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.3);
 }
 </style>

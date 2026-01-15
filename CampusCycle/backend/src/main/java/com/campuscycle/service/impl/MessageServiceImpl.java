@@ -36,6 +36,14 @@ public class MessageServiceImpl implements MessageService {
      */
     @Override
     public MessageDTO sendMessage(User sender, Long receiverId, String content) throws BusinessException {
+        return sendMessage(sender, receiverId, content, null);
+    }
+    
+    /**
+     * 发送消息（包含交易ID）
+     */
+    @Override
+    public MessageDTO sendMessage(User sender, Long receiverId, String content, Long transactionId) throws BusinessException {
         // 获取接收者
         User receiver = userRepository.findById(receiverId)
                 .orElseThrow(() -> new BusinessException("接收者不存在"));
@@ -50,6 +58,7 @@ public class MessageServiceImpl implements MessageService {
         message.setSender(sender);
         message.setReceiver(receiver);
         message.setContent(content);
+        message.setTransactionId(transactionId);
         message.setIsRead(0); // 未读
         
         // 保存消息

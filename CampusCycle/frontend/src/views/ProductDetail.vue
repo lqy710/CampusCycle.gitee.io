@@ -181,7 +181,7 @@
               <div class="seller-info">
                 <div class="seller-name" @click="goToUserProfile(product.userId)">{{ product.userName }}</div>
                 <div class="seller-rating">
-                  <el-rate v-model="sellerRating" disabled show-score score-template="{value}"></el-rate>
+                  <el-rate v-model="sellerRating" disabled></el-rate>
                 </div>
               </div>
             </div>
@@ -425,7 +425,7 @@
             </el-card>
             
             <!-- 写评价按钮 -->
-            <div v-else class="write-review-btn-container">
+            <div v-else-if="canReview" class="write-review-btn-container">
               <el-button type="primary" @click="showReviewForm = true">
                 写评价
               </el-button>
@@ -453,8 +453,6 @@
                     <el-rate
                       v-model="review.rating"
                       disabled
-                      show-score
-                      score-template="{{ review.rating }}"
                     ></el-rate>
                   </div>
                   <div class="review-content">{{ review.content }}</div>
@@ -630,6 +628,8 @@ const reviewsLoading = ref(false)
 const showReviewForm = ref(false)
 const reviewRating = ref(5)
 const reviewContent = ref('')
+const canReview = ref(false)
+const checkingReviewStatus = ref(false)
 
 // 选项卡相关
 const activeTab = ref('detail')
@@ -715,6 +715,8 @@ const loadProductDetail = async () => {
       loadRelatedProducts()
       // 加载评价
       loadReviews()
+      // 检查是否可以评价该商品
+      checkCanReview()
     }
   } catch (error) {
     console.error('加载产品详情失败:', error)
@@ -891,12 +893,37 @@ const shareProduct = () => {
   ElMessage.info('分享功能正在开发中')
 }
 
+// 检查用户是否可以评价该商品
+const checkCanReview = async () => {
+  if (!userStore.isLoggedIn) {
+    canReview.value = false
+    return
+  }
+  
+  checkingReviewStatus.value = true
+  try {
+    // 获取用户的所有交易记录
+    const response = await transactionApi.getTransactionList()
+    const transactions = response.data || []
+    
+    // 检查是否有该商品的已完成交易（状态为2）
+    canReview.value = transactions.some(transaction => {
+      return transaction.productId === productId.value && transaction.status === 2
+    })
+  } catch (error) {
+    console.error('检查评价权限失败:', error)
+    canReview.value = false
+  } finally {
+    checkingReviewStatus.value = false
+  }
+}
+
 // 评价相关方法
 const loadReviews = async () => {
   reviewsLoading.value = true
   try {
     const response = await reviewApi.getProductReviews(productId.value)
-    reviews.value = response.data
+    reviews.value = response // 响应拦截器已经直接返回数据，不需要访问response.data
   } catch (error) {
     console.error('加载评价失败:', error)
     ElMessage.error('加载评价失败')
@@ -999,7 +1026,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
   padding: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* 面包屑导航 */
@@ -1014,16 +1041,18 @@ onBeforeUnmount(() => {
 }
 
 .breadcrumb .el-breadcrumb__item:last-child {
-  color: #4F46E5;
+  color: #ff7a00;
   font-weight: 600;
 }
 
 /* 主内容区域 - 桌面端两栏布局 */
 .main-content {
   display: grid;
-  grid-template-columns: 60% 40%;
+  grid-template-columns: 1fr 450px;
   gap: 40px;
   padding: 40px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 /* 媒体展示区 */
@@ -1218,9 +1247,9 @@ onBeforeUnmount(() => {
 }
 
 .indicator-dot.active {
-  background: #4F46E5;
+  background: #ff7a00;
   transform: scale(1.3);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.3);
 }
 
 /* 缩略图导航 */
@@ -1248,8 +1277,8 @@ onBeforeUnmount(() => {
 }
 
 .thumbnail-item.active {
-  border-color: #4F46E5;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 2px rgba(255, 122, 0, 0.2);
 }
 
 .thumbnail-overlay {
@@ -1272,7 +1301,7 @@ onBeforeUnmount(() => {
 
 .thumbnail-item.active .thumbnail-overlay {
   opacity: 1;
-  background: rgba(79, 70, 229, 0.5);
+  background: rgba(255, 122, 0, 0.5);
 }
 
 .thumbnail {
@@ -1286,15 +1315,20 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  overflow: visible;
 }
 
 /* 商品标题 */
 .product-title h1 {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   color: #1F2937;
-  line-height: 1.3;
+  line-height: 1.4;
   margin: 0;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: normal;
+  padding-right: 8px;
 }
 
 /* 价格区域 */
@@ -1307,7 +1341,7 @@ onBeforeUnmount(() => {
 .current-price {
   font-size: 36px;
   font-weight: 800;
-  color: #4F46E5;
+  color: #ff7a00;
   line-height: 1;
 }
 
@@ -1354,44 +1388,55 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 18px;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-sizing: border-box;
+  overflow: visible;
 }
 
 .primary-btn, .secondary-btn {
   font-size: 16px;
   font-weight: 600;
-  padding: 16px 32px;
-  border-radius: 10px;
+  padding: 14px 28px;
+  border-radius: 8px;
   transition: all 0.3s ease;
   width: 100%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+  box-sizing: border-box;
 }
 
 .primary-btn {
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #e66a00 100%);
   color: white;
   border: none;
+  margin-bottom: 2px;
 }
 
 .secondary-btn {
-  border: 2px solid #4F46E5;
-  color: #4F46E5;
-  background: transparent;
+  border: 2px solid #ff7a00;
+  color: #ff7a00;
+  background: white;
 }
 
 .primary-btn:hover, .secondary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 6px 16px rgba(255, 122, 0, 0.2);
 }
 
 .primary-btn:active, .secondary-btn:active {
   transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(255, 122, 0, 0.15);
 }
 
 .action-icons {
   display: flex;
-  justify-content: center;
+  justify-content: space-around;
   gap: 24px;
-  padding: 16px 0;
+  padding: 16px 0 8px;
+  border-top: 1px dashed #e2e8f0;
+  margin-top: 4px;
 }
 
 .favorite-btn, .share-btn {
@@ -1420,8 +1465,8 @@ onBeforeUnmount(() => {
 .favorite-btn:hover, .share-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-color: #4F46E5;
-  color: #4F46E5;
+  border-color: #ff7a00;
+  color: #ff7a00;
 }
 
 .favorite-btn.active {
@@ -1439,41 +1484,49 @@ onBeforeUnmount(() => {
 
 /* 卖家信息卡片 */
 .seller-card {
-  background: #F9FAFB;
+  background: white;
   border-radius: 12px;
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+  margin-top: 20px;
+  box-sizing: border-box;
+  overflow: visible;
+  width: 100%;
 }
 
 .seller-header {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .seller-avatar {
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  background: #818CF8;
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 2px 8px rgba(255, 122, 0, 0.2);
 }
 
 .seller-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  flex: 1;
 }
 
 .seller-name {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
   color: #1F2937;
 }
@@ -1481,48 +1534,68 @@ onBeforeUnmount(() => {
 .seller-rating {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .seller-stats {
-  display: flex;
-  justify-content: space-between;
-  padding: 16px 0;
-  border-top: 1px solid #E5E7EB;
-  border-bottom: 1px solid #E5E7EB;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 18px 0;
+  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
 }
 
 .stat-item {
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+  transition: all 0.2s ease;
+}
+
+.stat-item:hover {
+  background: #f8f8f8;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .stat-number {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  color: #4F46E5;
+  color: #ff7a00;
   line-height: 1;
+  margin-bottom: 2px;
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: 13px;
   color: #6B7280;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .contact-seller-btn {
-  background: transparent;
-  border: 1px solid #4F46E5;
+  background: white;
+  border: 2px solid #4F46E5;
   color: #4F46E5;
   border-radius: 8px;
-  padding: 10px 20px;
-  font-size: 14px;
-  font-weight: 500;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 600;
   transition: all 0.3s ease;
+  align-self: center;
+  width: 100%;
 }
 
 .contact-seller-btn:hover {
   background: #4F46E5;
   color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
 }
 
 /* 商品详情选项卡 */

@@ -450,7 +450,8 @@ const handleRegister = async () => {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(rgba(255, 230, 200, 0.85), rgba(255, 230, 200, 0.85)), url('https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat fixed;
+  background-color: #ffe6c8;
   padding: 20px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   overflow: hidden;
@@ -544,7 +545,7 @@ const handleRegister = async () => {
 
 /* 品牌展示区域 */
 .register-header {
-  background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   padding: 40px 40px 20px 40px;
   text-align: center;
   color: white;
@@ -649,8 +650,8 @@ const handleRegister = async () => {
 }
 
 .step-dot.current {
-  background: #4F46E5;
-  border-color: #4F46E5;
+  background: #ff7a00;
+  border-color: #ff7a00;
   color: white;
 }
 
@@ -675,7 +676,7 @@ const handleRegister = async () => {
 }
 
 .step-label.current {
-  color: #4F46E5;
+  color: #ff7a00;
   font-weight: 600;
 }
 
@@ -733,13 +734,13 @@ const handleRegister = async () => {
 
 /* 输入框聚焦状态 */
 .register-input:focus {
-  border-color: #4F46E5;
+  border-color: #ff7a00;
   background: #FFFFFF;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
 }
 
 .register-input:focus .el-input__prefix {
-  color: #4F46E5;
+  color: #ff7a00;
 }
 
 /* 输入框悬停状态 */
@@ -762,7 +763,7 @@ const handleRegister = async () => {
 /* 获取验证码按钮 */
 .get-code-btn {
   padding: 0 20px;
-  background: #4F46E5;
+  background: #ff7a00;
   color: white;
   border: none;
   border-radius: 12px;
@@ -775,9 +776,9 @@ const handleRegister = async () => {
 }
 
 .get-code-btn:hover:not(.is-disabled) {
-  background: #4338CA;
+  background: #e66a00;
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 8px 16px rgba(255, 122, 0, 0.2);
 }
 
 .get-code-btn.is-disabled {
@@ -843,7 +844,7 @@ const handleRegister = async () => {
 }
 
 .agreement-link {
-  color: #4F46E5;
+  color: #ff7a00;
   text-decoration: none;
   transition: all 0.3s ease;
   font-weight: 500;
@@ -851,7 +852,7 @@ const handleRegister = async () => {
 
 .agreement-link:hover {
   text-decoration: underline;
-  color: #4338CA;
+  color: #e66a00;
 }
 
 /* 注册按钮 */
@@ -862,7 +863,7 @@ const handleRegister = async () => {
 .register-button {
   width: 100%;
   padding: 18px;
-  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   border: none;
   border-radius: 12px;
@@ -872,21 +873,21 @@ const handleRegister = async () => {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+  box-shadow: 0 4px 16px rgba(255, 122, 0, 0.2);
   height: auto;
 }
 
 /* 注册按钮悬停状态 */
 .register-button:hover:not(.is-loading) {
   transform: translateY(-2px);
-  box-shadow: 0 12px 24px rgba(16, 185, 129, 0.3);
-  background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+  box-shadow: 0 12px 24px rgba(255, 122, 0, 0.3);
+  background: linear-gradient(135deg, #ff9533 0%, #ff7a00 100%);
 }
 
 /* 注册按钮激活状态 */
 .register-button:active:not(.is-loading) {
   transform: translateY(0);
-  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 8px rgba(255, 122, 0, 0.3);
 }
 
 /* 注册按钮加载状态 */
@@ -910,7 +911,7 @@ const handleRegister = async () => {
 }
 
 .login-btn {
-  color: #4F46E5;
+  color: #ff7a00;
   font-weight: 600;
   text-decoration: none;
   margin-left: 8px;
@@ -925,12 +926,12 @@ const handleRegister = async () => {
   left: 0;
   width: 0;
   height: 2px;
-  background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   transition: width 0.3s ease;
 }
 
 .login-btn:hover {
-  color: #4338CA;
+  color: #e66a00;
   text-decoration: none;
 }
 

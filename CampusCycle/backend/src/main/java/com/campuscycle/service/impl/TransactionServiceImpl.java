@@ -100,7 +100,7 @@ public class TransactionServiceImpl implements TransactionService {
         // 向卖家发送交易通知消息
         String messageContent = String.format("您有一个新的交易请求：商品 %s，买家 %s", 
                 product.getName(), buyer.getUsername());
-        messageService.sendMessage(buyer, product.getUser().getId(), messageContent);
+        messageService.sendMessage(buyer, product.getUser().getId(), messageContent, savedTransaction.getId());
         
         return convertToDTO(savedTransaction);
     }
@@ -140,7 +140,7 @@ public class TransactionServiceImpl implements TransactionService {
         
         // 发送消息给交易对方
         User recipient = user.getId().equals(transaction.getBuyer().getId()) ? transaction.getSeller() : transaction.getBuyer();
-        messageService.sendMessage(user, recipient.getId(), statusChangeMessage);
+        messageService.sendMessage(user, recipient.getId(), statusChangeMessage, transaction.getId());
         
         return convertToDTO(updatedTransaction);
     }

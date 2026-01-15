@@ -25,12 +25,44 @@ public class ReviewController {
      */
     @PostMapping
     public ResponseResult<ReviewDTO> createReview(
-            @RequestParam Long transactionId,
-            @RequestParam Integer rating,
-            @RequestParam String content,
+            @RequestBody ReviewRequest request,
             @AuthenticationPrincipal User user) {
-        ReviewDTO review = reviewService.createReview(transactionId, user, rating, content);
+        ReviewDTO review = reviewService.createReview(request.getTransactionId(), user, request.getRating(), request.getContent());
         return ResponseResult.success(review);
+    }
+    
+    /**
+     * 评价请求DTO
+     */
+    static class ReviewRequest {
+        private Long transactionId;
+        private Integer rating;
+        private String content;
+        
+        // Getters and setters
+        public Long getTransactionId() {
+            return transactionId;
+        }
+        
+        public void setTransactionId(Long transactionId) {
+            this.transactionId = transactionId;
+        }
+        
+        public Integer getRating() {
+            return rating;
+        }
+        
+        public void setRating(Integer rating) {
+            this.rating = rating;
+        }
+        
+        public String getContent() {
+            return content;
+        }
+        
+        public void setContent(String content) {
+            this.content = content;
+        }
     }
     
     /**

@@ -23,6 +23,17 @@ public interface MessageService {
     MessageDTO sendMessage(User sender, Long receiverId, String content) throws BusinessException;
     
     /**
+     * 发送消息（包含交易ID）
+     * @param sender 发送者
+     * @param receiverId 接收者ID
+     * @param content 消息内容
+     * @param transactionId 交易ID
+     * @return 发送的消息
+     * @throws BusinessException 业务异常
+     */
+    MessageDTO sendMessage(User sender, Long receiverId, String content, Long transactionId) throws BusinessException;
+    
+    /**
      * 获取两个用户之间的消息列表
      * @param currentUser 当前用户
      * @param otherUserId 对方用户ID

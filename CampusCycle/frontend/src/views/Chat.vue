@@ -53,8 +53,13 @@
 
 <script setup>
 import { ref, onMounted, nextTick } from 'vue'
+import { useRouter } from 'vue-router'
+import useUserStore from '../stores/user'
+import { ElMessage } from 'element-plus'
 import axios from 'axios'
 
+const router = useRouter()
+const userStore = useUserStore()
 const messages = ref([])
 const inputMessage = ref('')
 const loading = ref(false)
@@ -83,6 +88,12 @@ const handleKeyDown = (event) => {
 }
 
 const sendMessage = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  
   if (!inputMessage.value.trim() || loading.value) {
     return
   }

@@ -75,7 +75,9 @@
                 :class="{ 'selected': productForm.categoryId === -1 }"
                 @click="selectCategory(-1)"
               >
-                <div class="category-icon">➕</div>
+                <div class="category-icon custom-category-icon">
+                  <el-icon><Plus /></el-icon>
+                </div>
                 <div class="category-name">自定义分类</div>
               </div>
             </div>
@@ -239,12 +241,14 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import useProductStore from '../stores/product'
+import useUserStore from '../stores/user'
 import { Plus, MagicStick } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import axios from 'axios'
 
 const router = useRouter()
 const productStore = useProductStore()
+const userStore = useUserStore()
 
 // 数据
 const productFormRef = ref(null)
@@ -322,6 +326,13 @@ const selectCategory = (categoryId) => {
 
 const submitForm = async () => {
   if (!productFormRef.value) return
+  
+  // 检查登录状态
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
   
   productFormRef.value.validate(async (valid) => {
     if (valid) {
@@ -657,6 +668,13 @@ const recognizeProductImage = async () => {
 
 // 生命周期
 onMounted(async () => {
+  // 检查登录状态
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  
   await loadCategories()
 })
 </script>
@@ -692,7 +710,7 @@ onMounted(async () => {
   font-size: 32px;
   font-weight: 700;
   margin-bottom: 8px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -773,8 +791,8 @@ onMounted(async () => {
 
 .el-input__wrapper:focus-within {
   background: white;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
 }
 
 .el-input__inner {
@@ -789,7 +807,7 @@ onMounted(async () => {
 }
 
 .el-select-dropdown__item.selected {
-  color: #4f46e5;
+  color: #ff7a00;
   font-weight: 600;
 }
 
@@ -805,8 +823,8 @@ onMounted(async () => {
 }
 
 .el-textarea__inner:focus {
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
 }
 
 /* 操作按钮区域 */
@@ -841,8 +859,8 @@ onMounted(async () => {
 }
 
 .back-button:hover {
-  border-color: #4f46e5;
-  color: #4f46e5;
+  border-color: #ff7a00;
+  color: #ff7a00;
   transform: translateY(-2px);
 }
 
@@ -854,19 +872,19 @@ onMounted(async () => {
 }
 
 .reset-button:hover {
-  border-color: #4f46e5;
-  color: #4f46e5;
+  border-color: #ff7a00;
+  color: #ff7a00;
   transform: translateY(-2px);
 }
 
 /* 发布按钮 */
 .submit-button {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   border: none;
   font-size: 18px;
   padding: 16px 48px;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.2);
   transition: all 0.3s;
   position: relative;
   overflow: hidden;
@@ -874,7 +892,7 @@ onMounted(async () => {
 
 .submit-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 12px 30px rgba(255, 122, 0, 0.4);
   background: linear-gradient(135deg, #4338ca 0%, #7c3aed 100%);
   border-color: transparent;
 }
@@ -992,17 +1010,17 @@ onMounted(async () => {
 }
 
 .upload-container:hover {
-  border-color: #4f46e5;
-  background: rgba(79, 70, 229, 0.03);
+  border-color: #ff7a00;
+  background: rgba(255, 122, 0, 0.03);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.1);
 }
 
 /* 拖拽状态 */
 .upload-container.dragover {
-  border-color: #4f46e5;
-  background: rgba(79, 70, 229, 0.08);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  border-color: #ff7a00;
+  background: rgba(255, 122, 0, 0.08);
+  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.15);
 }
 
 /* 上传内容 */
@@ -1023,13 +1041,13 @@ onMounted(async () => {
 }
 
 .upload-container:hover .upload-icon {
-  color: #4f46e5;
+  color: #ff7a00;
 }
 
 /* 上传提示 */
 .upload-hint {
   font-size: 16px;
-  color: #4f46e5;
+  color: #ff7a00;
   font-weight: 600;
 }
 
@@ -1075,7 +1093,7 @@ onMounted(async () => {
 }
 
 .image-preview-item:hover {
-  border-color: #4f46e5;
+  border-color: #ff7a00;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
 }
@@ -1097,7 +1115,7 @@ onMounted(async () => {
   position: absolute;
   top: 6px;
   left: 6px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   font-size: 11px;
   padding: 3px 6px;
@@ -1150,17 +1168,17 @@ onMounted(async () => {
 }
 
 .recognition-button {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   border: none;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.2);
   transition: all 0.3s;
 }
 
 .recognition-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(79, 70, 229, 0.3);
-  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  box-shadow: 0 8px 24px rgba(255, 122, 0, 0.3);
+  background: linear-gradient(135deg, #ff9533 0%, #ff7a00 100%);
 }
 
 .recognition-hint {
@@ -1196,7 +1214,7 @@ onMounted(async () => {
 /* 货币符号 */
 .currency-symbol {
   font-size: 24px;
-  color: #4f46e5;
+  color: #ff7a00;
   font-weight: 600;
 }
 
@@ -1293,6 +1311,38 @@ onMounted(async () => {
   transition: color 0.3s;
 }
 
+/* 确保所有分类图标颜色正确，包括HTML实体字符 */
+.category-container .category-icon {
+  color: #9ca3af !important;
+}
+
+.category-option:hover .category-icon {
+  color: #ff7a00 !important;
+}
+
+.category-option.selected .category-icon {
+  color: #ff7a00 !important;
+}
+
+/* 针对自定义分类的加号图标，确保它不是紫色 */
+.custom-category-icon {
+  color: #9ca3af !important;
+}
+
+.category-option:hover .custom-category-icon {
+  color: #ff7a00 !important;
+}
+
+.category-option.selected .custom-category-icon {
+  color: #ff7a00 !important;
+}
+
+/* 确保Plus图标的内部元素也显示正确颜色 */
+.custom-category-icon :deep(.el-icon svg) {
+  color: inherit !important;
+  fill: currentColor !important;
+}
+
 /* 分类名称 */
 .category-name {
   font-size: 14px;
@@ -1303,23 +1353,27 @@ onMounted(async () => {
 
 /* 分类交互 - 悬停状态 */
 .category-option:hover {
-  border-color: #4f46e5;
+  border-color: #ff7a00;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.1);
+}
+
+.category-option:hover .category-icon {
+  color: #ff7a00;
 }
 
 /* 分类交互 - 选中状态 */
 .category-option.selected {
-  border-color: #4f46e5;
-  background: rgba(79, 70, 229, 0.05);
+  border-color: #ff7a00;
+  background: rgba(255, 122, 0, 0.05);
 }
 
 .category-option.selected .category-icon {
-  color: #4f46e5;
+  color: #ff7a00;
 }
 
 .category-option.selected .category-name {
-  color: #4f46e5;
+  color: #ff7a00;
 }
 
 /* 新旧程度容器 */
@@ -1351,19 +1405,19 @@ onMounted(async () => {
 
 /* 新旧程度交互 - 悬停状态 */
 .degree-option:hover {
-  border-color: #4f46e5;
+  border-color: #ff7a00;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.1);
 }
 
 /* 新旧程度交互 - 选中状态 */
 .degree-option.selected {
-  border-color: #4f46e5;
-  background: rgba(79, 70, 229, 0.05);
+  border-color: #ff7a00;
+  background: rgba(255, 122, 0, 0.05);
 }
 
 .degree-option.selected .degree-name {
-  color: #4f46e5;
+  color: #ff7a00;
 }
 
 /* 步骤指示器样式 */
@@ -1394,7 +1448,7 @@ onMounted(async () => {
   top: 20px;
   left: 50px;
   height: 3px;
-  background: #4f46e5;
+  background: #ff7a00;
   z-index: 2;
   transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1433,11 +1487,11 @@ onMounted(async () => {
 
 /* 步骤状态 - 当前步骤 */
 .step-item.current .step-dot {
-  background: #4f46e5;
-  border-color: #4f46e5;
+  background: #ff7a00;
+  border-color: #ff7a00;
   color: white;
   transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
 }
 
 /* 步骤标签 */
@@ -1449,7 +1503,7 @@ onMounted(async () => {
 
 /* 步骤标签 - 当前步骤 */
 .step-item.current .step-label {
-  color: #4f46e5;
+  color: #ff7a00;
   font-weight: 600;
 }
 

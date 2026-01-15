@@ -9,7 +9,7 @@
           @select="handleMenuSelect"
           background-color="#ffffff"
           text-color="#6B7280"
-          active-text-color="#4F46E5"
+          active-text-color="#ff7a00"
           :default-openeds="['dashboard']"
         >
           <el-menu-item index="dashboard">
@@ -112,7 +112,10 @@
               <div class="card-header">
                 <span class="card-title">关键指标趋势</span>
                 <div class="card-actions">
-                  <el-button link size="small" @click="exportMetricsData" type="primary">导出数据</el-button>
+                  <el-button size="small" plain @click="exportMetricsData" type="primary">
+                    <el-icon><Download /></el-icon>
+                    导出数据
+                  </el-button>
                   <el-button size="small" plain @click="loadMetrics" type="primary">
                     <el-icon><Refresh /></el-icon>
                     刷新数据
@@ -366,36 +369,36 @@
               </template>
             </el-table-column>
             <el-table-column prop="createdAt" label="注册时间" width="180" />
-            <el-table-column label="操作" min-width="150" align="center">
+            <el-table-column label="操作" min-width="120" align="center">
               <template #default="scope">
                 <el-button 
                   type="primary" 
                   size="small" 
                   @click="showEditUserDialog(scope.row)"
-                  style="margin-right: 8px;"
-                  round
+                  style="margin-right: 4px;"
+                  circle
+                  title="编辑"
                 >
                   <el-icon><Edit /></el-icon>
-                  编辑
                 </el-button>
                 <el-button 
                   :type="scope.row.status === 1 ? 'warning' : 'success'" 
                   size="small" 
                   @click="scope.row.status === 1 ? disableUser(scope.row.id) : enableUser(scope.row.id)"
-                  round
-                  style="margin-right: 8px;"
+                  circle
+                  style="margin-right: 4px;"
+                  :title="scope.row.status === 1 ? '禁用' : '启用'"
                 >
                   <el-icon><SwitchButton /></el-icon>
-                  {{ scope.row.status === 1 ? '禁用' : '启用' }}
                 </el-button>
                 <el-button 
                   type="danger" 
                   size="small" 
                   @click="deleteUser(scope.row.id, scope.row.username)"
-                  round
+                  circle
+                  title="删除"
                 >
                   <el-icon><Delete /></el-icon>
-                  删除
                 </el-button>
               </template>
             </el-table-column>
@@ -772,29 +775,29 @@
                     size="small" 
                     @click="showProductDetail(product.id)"
                     :icon="View"
-                    round
-                    style="margin-right: 8px;"
+                    circle
+                    style="margin-right: 4px;"
+                    title="查看详情"
                   >
-                    查看详情
                   </el-button>
                   <el-button 
                     type="success" 
                     size="small" 
                     @click="approveProduct(product.id)"
                     :icon="Check"
-                    round
-                    style="margin-right: 8px;"
+                    circle
+                    style="margin-right: 4px;"
+                    title="通过"
                   >
-                    通过
                   </el-button>
                   <el-button 
                     type="danger" 
                     size="small" 
                     @click="rejectProduct(product.id)"
                     :icon="Close"
-                    round
+                    circle
+                    title="拒绝"
                   >
-                    拒绝
                   </el-button>
                 </div>
               </template>
@@ -933,6 +936,7 @@
                       size="small" 
                       @click="showEditCategoryDialog(data)"
                       circle
+                      title="编辑"
                     >
                       <el-icon><Edit /></el-icon>
                     </el-button>
@@ -941,6 +945,7 @@
                       size="small" 
                       @click="toggleCategoryStatus(data)"
                       circle
+                      :title="data.status === 1 ? '禁用' : '启用'"
                     >
                       <el-icon><SwitchButton /></el-icon>
                     </el-button>
@@ -949,6 +954,7 @@
                       size="small" 
                       @click="deleteCategory(data.id)"
                       circle
+                      title="删除"
                     >
                       <el-icon><Delete /></el-icon>
                     </el-button>
@@ -985,6 +991,7 @@
                   size="small" 
                   @click="showEditCategoryDialog(scope.row)"
                   circle
+                  title="编辑"
                 >
                   <el-icon><Edit /></el-icon>
                 </el-button>
@@ -993,6 +1000,7 @@
                   size="small" 
                   @click="toggleCategoryStatus(scope.row)"
                   circle
+                  :title="scope.row.status === 1 ? '禁用' : '启用'"
                 >
                   <el-icon><SwitchButton /></el-icon>
                 </el-button>
@@ -1001,6 +1009,7 @@
                   size="small" 
                   @click="deleteCategory(scope.row.id)"
                   circle
+                  title="删除"
                 >
                   <el-icon><Delete /></el-icon>
                 </el-button>
@@ -1262,10 +1271,14 @@
                             </el-tag>
                           </template>
                         </el-table-column>
-                        <el-table-column label="操作" width="180" align="center">
+                        <el-table-column label="操作" width="120" align="center">
                           <template #default="scope">
-                            <el-button type="primary" size="small" @click="editRole(scope.row)">编辑</el-button>
-                            <el-button type="danger" size="small" @click="deleteRole(scope.row.id)">删除</el-button>
+                            <el-button type="primary" size="small" @click="editRole(scope.row)" circle style="margin-right: 4px;" title="编辑">
+                              <el-icon><Edit /></el-icon>
+                            </el-button>
+                            <el-button type="danger" size="small" @click="deleteRole(scope.row.id)" circle title="删除">
+                              <el-icon><Delete /></el-icon>
+                            </el-button>
                           </template>
                         </el-table-column>
                       </el-table>
@@ -1497,34 +1510,26 @@
                   <span class="product-name-link" @click="showProductQuickPreview(scope.row)">{{ scope.row.name }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="price" label="价格" width="120" align="center">
+              <el-table-column prop="price" label="价格" width="100" align="center">
                 <template #default="scope">
                   <span class="price-text">¥{{ scope.row.price }}</span>
                 </template>
               </el-table-column>
-              <el-table-column prop="categoryName" label="分类" width="140" align="center" show-overflow-tooltip />
-              <el-table-column prop="status" label="状态" width="120" align="center">
+              <el-table-column prop="categoryName" label="分类" width="120" align="center" show-overflow-tooltip />
+              <el-table-column prop="status" label="状态" width="100" align="center">
                 <template #default="scope">
                   <el-tag 
                     :class="['status-tag', `status-${scope.row.status === 1 ? 'approved' : scope.row.status === -1 ? 'rejected' : 'pending'}`]"
                     :type="scope.row.status === 1 ? 'success' : scope.row.status === -1 ? 'danger' : 'warning'"
-                    size="large"
+                    size="small"
                     effect="dark"
                   >
-                    <el-icon :class="{
-                      'mr-1': true,
-                      'status-icon': true
-                    }">
-                      <Check v-if="scope.row.status === 1" />
-                      <Close v-else-if="scope.row.status === -1" />
-                      <Clock v-else />
-                    </el-icon>
                     {{ scope.row.status === 1 ? '已通过' : scope.row.status === -1 ? '已拒绝' : '待审核' }}
                   </el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="createdAt" label="创建时间" width="180" align="center" />
-              <el-table-column label="操作" min-width="220" align="center">
+              <el-table-column prop="createdAt" label="创建时间" width="160" align="center" />
+              <el-table-column label="操作" min-width="180" align="center">
                 <template #default="scope">
                   <el-button 
                     type="primary" 
@@ -1532,6 +1537,8 @@
                     @click="showProductDetail(scope.row.id)"
                     :icon="View"
                     circle
+                    style="margin-right: 6px;"
+                    title="查看详情"
                   >
                   </el-button>
                   <el-button 
@@ -1540,6 +1547,8 @@
                     @click="showEditProductDialog(scope.row)"
                     :icon="Edit"
                     circle
+                    style="margin-right: 6px;"
+                    title="编辑"
                   >
                   </el-button>
                   <el-button 
@@ -1548,6 +1557,8 @@
                     @click="toggleProductStatus(scope.row)"
                     :icon="scope.row.status === 1 ? Close : Check"
                     circle
+                    style="margin-right: 6px;"
+                    :title="scope.row.status === 1 ? '下架' : '上架'"
                   >
                   </el-button>
                   <el-button 
@@ -1556,6 +1567,7 @@
                     @click="handleDeleteProduct(scope.row.id)"
                     :icon="Delete"
                     circle
+                    title="删除"
                   >
                   </el-button>
                 </template>
@@ -1665,46 +1677,46 @@
               </div>
               
               <template #footer>
-                <div class="product-actions" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 16px; width: 100%; box-sizing: border-box;">
+                <div class="product-actions" style="display: flex; gap: 8px; justify-content: center; padding: 12px; background: #f8fafc; border-top: 1px solid #e2e8f0; margin: 0 -12px -12px; border-radius: 0 0 12px 12px; width: 100%; box-sizing: border-box;">
                   <el-button 
                     type="primary" 
-                    size="default" 
+                    size="small" 
                     @click="showProductDetail(product.id)"
                     :icon="View"
-                    round
-                    style="width: 100%; padding: 10px 16px;"
+                    circle
+                    style="flex: 1; max-width: 100px;"
+                    title="查看详情"
                   >
-                    查看详情
                   </el-button>
                   <el-button 
                     type="warning" 
-                    size="default" 
+                    size="small" 
                     @click="showEditProductDialog(product)"
                     :icon="Edit"
-                    round
-                    style="width: 100%; padding: 10px 16px;"
+                    circle
+                    style="flex: 1; max-width: 100px;"
+                    title="编辑"
                   >
-                    编辑
                   </el-button>
                   <el-button 
                     :type="product.status === 1 ? 'warning' : 'success'" 
-                    size="default" 
+                    size="small" 
                     @click="toggleProductStatus(product)"
                     :icon="product.status === 1 ? Close : Check"
-                    round
-                    style="width: 100%; padding: 10px 16px;"
+                    circle
+                    style="flex: 1; max-width: 100px;"
+                    :title="product.status === 1 ? '下架' : '上架'"
                   >
-                    {{ product.status === 1 ? '下架' : '上架' }}
                   </el-button>
                   <el-button 
                     type="danger" 
-                    size="default" 
+                    size="small" 
                     @click="handleDeleteProduct(product.id)"
                     :icon="Delete"
-                    round
-                    style="width: 100%; padding: 10px 16px;"
+                    circle
+                    style="flex: 1; max-width: 100px;"
+                    title="删除"
                   >
-                    删除
                   </el-button>
                 </div>
               </template>
@@ -1968,7 +1980,7 @@ import {
   User, Goods, Collection, Plus, ArrowUp, CircleCheck, CircleClose, 
   ArrowUpBold, Clock, Check, Close, Search, View, Edit, SwitchButton,
   Delete, Refresh, Grid, List, HomeFilled, Money, Setting, Document,
-  Warning, ChatDotRound, Calendar, Key, Rank
+  Warning, ChatDotRound, Calendar, Key, Rank, Download
 } from '@element-plus/icons-vue'
 import * as adminApi from '../api/admin'
 import { useProductStore } from '../stores/product'
@@ -3776,7 +3788,7 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 }
 
 .admin-menu .el-menu-item {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.95);
   height: 60px;
   line-height: 60px;
   padding-left: 24px !important;
@@ -3787,6 +3799,8 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
   border: none;
   position: relative;
   overflow: hidden;
+  font-weight: 500;
+  font-size: 15px;
 }
 
 .admin-menu .el-menu-item::before {
@@ -3796,7 +3810,7 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
   z-index: -1;
@@ -3805,7 +3819,7 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 .admin-menu .el-menu-item:hover {
   color: white;
   transform: translateX(4px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
 }
 
 .admin-menu .el-menu-item:hover::before {
@@ -3813,10 +3827,11 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 }
 
 .admin-menu .el-menu-item.is-active {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 6px 20px rgba(255, 122, 0, 0.4);
   transform: translateX(4px);
+  font-weight: 600;
 }
 
 .admin-menu .el-menu-item.is-active::before {
@@ -3824,7 +3839,7 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 }
 
 .admin-menu .el-menu-item i {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.95);
   margin-right: 16px;
   font-size: 20px;
   transition: all 0.3s ease;
@@ -3846,7 +3861,8 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 
 /* 主内容区样式 */
 .el-main {
-  background-color: #f1f5f9;
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
   padding: 32px;
   overflow-y: auto;
 }
@@ -3899,7 +3915,7 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(90deg, #ff7a00 0%, #ff9533 100%);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -3929,7 +3945,7 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 .stat-number {
   font-size: 36px;
   font-weight: 800;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -3969,15 +3985,15 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 }
 
 .user-icon {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 .new-icon {
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  background: linear-gradient(135deg, #ff9533 0%, #ffad66 100%);
 }
 
 .active-icon {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 .disabled-icon {
@@ -3997,15 +4013,15 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 }
 
 .total-icon {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 .category-icon {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 .goods-icon {
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 .enabled-icon {
@@ -6025,7 +6041,7 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 }
 
 .product-actions .el-button[type="primary"] {
-  background: linear-gradient(135deg, #1E40AF 0%, #3B82F6 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
 }
 
 .product-actions .el-button[type="warning"] {
@@ -6655,6 +6671,29 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
   overflow: hidden;
 }
 
+/* 商品审核页面操作按钮样式 */
+.product-card .product-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 12px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  margin: 0 -12px -12px;
+  border-radius: 0 0 12px 12px;
+}
+
+.product-card .product-actions .el-button {
+  flex: 1;
+  max-width: 100px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: none;
+  height: 36px;
+}
+
 .product-card:hover {
   transform: translateY(-8px) scale(1.02);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
@@ -6835,23 +6874,24 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
 
 .product-actions {
   display: flex;
-  gap: 10px;
-  justify-content: stretch;
+  gap: 8px;
+  justify-content: center;
+  padding: 12px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  margin: 0 -12px -12px;
+  border-radius: 0 0 12px 12px;
 }
 
 .product-actions .el-button {
   flex: 1;
+  max-width: 100px;
   border-radius: 8px;
-  font-weight: 500;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.product-actions .el-button {
-  border: none;
   font-weight: 600;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: none;
+  height: 36px;
 }
 
 .product-actions .el-button[type="primary"] {
@@ -6895,6 +6935,28 @@ const handleNodeDrop = (draggingNode, dropNode, dropType, ev) => {
   border: none;
   background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 最近活动标签页样式 */
+.card-actions .el-tabs {
+  height: 32px;
+}
+
+.card-actions .el-tabs__nav {
+  height: 32px;
+}
+
+.card-actions .el-tabs__item {
+  height: 32px;
+  line-height: 32px;
+  padding: 0 16px;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+.card-actions .el-tabs__item.is-active {
+  height: 32px;
+  line-height: 32px;
 }
 
 .activity-card:hover {

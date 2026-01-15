@@ -1,42 +1,3 @@
-<<<<<<< HEAD
-# CampusCycle
-
-#### 介绍
-CampusCycle 是一款基于前后端分离架构开发的校园闲置物品交易平台，旨在解决大学生闲置物品交易难题，促进资源循环利用。平台提供商品发布、搜索、交易、评价等功能，为用户提供安全、便捷的交易体验。
-
-#### 软件架构
-软件架构说明
-
-
-#### 安装教程
-
-1.  xxxx
-2.  xxxx
-3.  xxxx
-
-#### 使用说明
-
-1.  xxxx
-2.  xxxx
-3.  xxxx
-
-#### 参与贡献
-
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
-
-
-#### 特技
-
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
-=======
 # CampusCycle - 校园闲置物品交易平台
 
 ![CampusCycle Logo](https://via.placeholder.com/300x100?text=CampusCycle)
@@ -168,20 +129,41 @@ CampusCycle/
 #### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/your-username/CampusCycle.git
+git clone https://gitee.com/lin-qiuyan-7/campus-cycle.git
 cd CampusCycle
 ```
 
 #### 2. 配置数据库
 
-- 创建MySQL数据库：`campus_cycle`
-- 配置后端数据库连接（`backend/src/main/resources/application.properties`）
+1. **创建MySQL数据库**
+   - 打开MySQL客户端（如MySQL Workbench、Navicat或命令行）
+   - 创建名为 `campus_cycle` 的数据库：
+     ```sql
+     CREATE DATABASE campus_cycle CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+     ```
 
-```properties
-spring.datasource.url=jdbc:mysql://localhost:3306/campus_cycle?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-spring.datasource.username=root
-spring.datasource.password=your_password
-```
+2. **配置后端数据库连接**
+   - 编辑配置文件：`backend/src/main/resources/application.properties`
+   - 更新以下数据库配置（根据你的MySQL安装情况调整）：
+
+     ```properties
+     # 数据库配置
+     spring.datasource.url=jdbc:mysql://localhost:3306/campus_cycle?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+     spring.datasource.username=root
+     spring.datasource.password=your_password  # 替换为你的MySQL密码
+     spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+     
+     # JPA配置（用于自动创建表结构）
+     spring.jpa.hibernate.ddl-auto=update
+     spring.jpa.show-sql=true
+     spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
+     spring.jpa.properties.hibernate.format_sql=true
+     ```
+
+   - **重要说明**：
+     - `spring.jpa.hibernate.ddl-auto=update` 会自动根据实体类创建或更新数据库表结构
+     - 首次运行时建议使用 `update`，后续可以考虑改为 `validate`
+     - 确保MySQL服务正在运行，且端口号正确（默认3306）
 
 #### 3. 启动后端服务
 
@@ -291,6 +273,7 @@ CampusCycle 集成了智能商品描述生成功能，基于ZhipuAI API实现。
 - [技术架构文档](technical_architecture.md)
 - [API设计文档](api_design.md)
 - [数据库设计文档](database_design.md)
+- [数据库初始化脚本](database_init.sql.md)
 - [前端开发文档](frontend/README.md)
 - [AI集成建议](ai_integration_suggestions.md)
 
@@ -385,4 +368,3 @@ mvn test
 ---
 
 **CampusCycle** - 让闲置物品流动起来，让校园生活更精彩！
->>>>>>> 32ca754 (第一次提交代码)

@@ -86,9 +86,9 @@ const handleLogout = async () => {
 }
 
 // 生命周期
-onMounted(() => {
+onMounted(async () => {
   // 检查用户是否已登录
-  userStore.initUserInfo()
+  await userStore.initUserInfo()
   // 获取未读消息数量
   fetchUnreadMessageCount()
   // 开始定时轮询
@@ -295,6 +295,8 @@ watch(
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: linear-gradient(rgba(255, 230, 200, 0.85), rgba(255, 230, 200, 0.85)), url('https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat fixed;
+  background-color: #ffe6c8;
 }
 
 /* 导航栏基础样式 */
@@ -320,10 +322,27 @@ watch(
 
 /* 管理员导航栏样式 */
 .admin-header {
-  background: white;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  color: #1f2937;
-  border-bottom: 1px solid #f3f4f6;
+  background: rgba(255, 122, 0, 0.9); /* 深橙色背景，增加不透明度 */
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  color: white;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 管理员导航栏滚动样式 */
+.admin-header.scrolled {
+  background: rgba(255, 122, 0, 0.95); /* 滚动时背景更深 */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  color: white;
+}
+
+.admin-header.scrolled .logo-text {
+  color: white;
+  -webkit-text-fill-color: white;
+  background: linear-gradient(135deg, white 0%, rgba(255, 255, 255, 0.8) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 /* 导航栏内容容器 */
@@ -356,7 +375,7 @@ watch(
 .logo-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -367,7 +386,7 @@ watch(
 }
 
 .admin-logo {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff9533 0%, #ff7a00 100%);
 }
 
 /* Logo文字 */
@@ -376,7 +395,7 @@ watch(
   font-weight: 800;
   color: #1f2937;
   letter-spacing: -0.5px;
-  background: linear-gradient(135deg, #1f2937 0%, #4f46e5 100%);
+  background: linear-gradient(135deg, #1f2937 0%, #ff7a00 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -385,7 +404,10 @@ watch(
 .admin-header .logo-text {
   color: white;
   -webkit-text-fill-color: white;
-  background: none;
+  background: linear-gradient(135deg, white 0%, rgba(255, 255, 255, 0.9) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-weight: 800;
 }
 
 /* 搜索框容器 */
@@ -423,12 +445,12 @@ watch(
 
 .search-input:focus {
   background: white;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  border-color: #ff7a00;
+  box-shadow: 0 0 0 4px rgba(255, 122, 0, 0.1);
 }
 
 .search-input:focus + .search-icon {
-  color: #4f46e5;
+  color: #ff7a00;
   transform: translateY(-50%) scale(1.1);
 }
 
@@ -470,8 +492,8 @@ watch(
 
 /* 导航项悬停效果 */
 .nav-item:hover {
-  color: #4f46e5;
-  background: rgba(79, 70, 229, 0.05);
+  color: #ff7a00;
+  background: rgba(255, 122, 0, 0.05);
   transform: translateY(-2px);
 }
 
@@ -481,8 +503,8 @@ watch(
 
 /* 导航项激活状态 */
 .nav-item.active {
-  color: #4f46e5;
-  background: rgba(79, 70, 229, 0.1);
+  color: #ff7a00;
+  background: rgba(255, 122, 0, 0.1);
   font-weight: 600;
 }
 
@@ -493,7 +515,7 @@ watch(
   left: 20%;
   width: 60%;
   height: 3px;
-  background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(90deg, #ff7a00 0%, #ff9533 100%);
   border-radius: 3px;
   transform: scaleX(0);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -505,25 +527,25 @@ watch(
 
 /* 发布按钮样式 */
 .nav-item.publish-btn {
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   padding: 10px 24px;
   border-radius: 10px;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nav-item.publish-btn:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
-  background: linear-gradient(135deg, #4338ca 0%, #7c3aed 100%);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.4);
+  background: linear-gradient(135deg, #ff6a00 0%, #ff8533 100%);
   color: white;
 }
 
 .nav-item.publish-btn:active {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 2px 8px rgba(255, 122, 0, 0.3);
 }
 
 /* 用户菜单 */
@@ -543,8 +565,8 @@ watch(
 .login-btn {
   padding: 10px 24px;
   background: transparent;
-  border: 2px solid #4f46e5;
-  color: #4f46e5;
+  border: 2px solid #ff7a00;
+  color: #ff7a00;
   border-radius: 10px;
   font-size: 15px;
   font-weight: 600;
@@ -553,16 +575,16 @@ watch(
 }
 
 .login-btn:hover {
-  background: #4f46e5;
+  background: #ff7a00;
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
 }
 
 /* 注册按钮 */
 .register-btn {
   padding: 10px 24px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
   color: white;
   border: none;
   border-radius: 10px;
@@ -574,7 +596,7 @@ watch(
 
 .register-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.4);
+  box-shadow: 0 8px 20px rgba(255, 122, 0, 0.4);
 }
 
 /* 用户区域 */
@@ -602,7 +624,7 @@ watch(
 
 .notification-icon:hover {
   background: #f3f4f6;
-  color: #4f46e5;
+  color: #ff7a00;
   transform: translateY(-2px);
 }
 
@@ -640,14 +662,14 @@ watch(
 }
 
 .user-avatar.admin-avatar {
-  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #ff9533 0%, #ff7a00 100%);
   color: white;
 }
 
 .user-avatar:hover {
-  border-color: #4f46e5;
+  border-color: #ff7a00;
   transform: scale(1.1);
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
 }
 
 /* 在线状态指示器 */
@@ -715,21 +737,33 @@ watch(
   transition: all 0.3s;
 }
 
-:deep(.el-dropdown-menu__item:hover) {
-  background: #f9fafb;
-  color: #4f46e5;
-  padding-left: 24px;
+:deep(.el-dropdown-menu__item) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: #6b7280;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all 0.3s;
 }
 
-:deep(.el-dropdown-menu__item .el-icon) {
+:deep(.el-dropdown-menu__item) .el-icon {
   width: 20px;
   text-align: center;
   color: #9ca3af;
   font-size: 16px;
+  transition: color 0.3s;
+}
+
+:deep(.el-dropdown-menu__item:hover) {
+  background: #f9fafb;
+  color: #ff7a00;
+  padding-left: 24px;
 }
 
 :deep(.el-dropdown-menu__item:hover .el-icon) {
-  color: #4f46e5;
+  color: #ff7a00;
 }
 
 /* 管理员退出按钮 */
@@ -750,7 +784,8 @@ watch(
 .app-main {
   flex: 1;
   padding: 100px 0 20px;
-  background-color: #f5f7fa;
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
 }
 
 /* 底部样式 */
