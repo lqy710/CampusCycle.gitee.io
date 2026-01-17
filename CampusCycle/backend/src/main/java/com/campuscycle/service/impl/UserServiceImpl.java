@@ -7,8 +7,11 @@ import com.campuscycle.dto.RegisterRequest;
 import com.campuscycle.dto.ResetPasswordRequest;
 import com.campuscycle.dto.UserDTO;
 import com.campuscycle.entity.User;
+import com.campuscycle.entity.Permission;
+import com.campuscycle.entity.Role;
 import com.campuscycle.repository.ProductRepository;
 import com.campuscycle.repository.ReviewRepository;
+import com.campuscycle.repository.RoleRepository;
 import com.campuscycle.repository.UserRepository;
 import com.campuscycle.service.EmailService;
 import com.campuscycle.service.FollowService;
@@ -62,6 +65,9 @@ public class UserServiceImpl implements UserService {
     
     @Autowired
     private FollowService followService;
+
+    @Autowired
+    private RoleRepository roleRepository;
     
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -525,5 +531,95 @@ public class UserServiceImpl implements UserService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         return userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("用户不存在"));
+    }
+
+    @Override
+    public void assignRoles(Long userId, java.util.List<Long> roleIds) {
+        Optional<User> optional = userRepository.findById(userId);
+        if (optional.isPresent()) {
+            User user = optional.get();
+            // 获取所有要分配的角色
+            java.util.List<Role> roles = roleRepository.findAllById(roleIds);
+            // 更新用户的角色列表
+            user.setRoles(roles);
+            userRepository.save(user);
+        } else {
+            throw new UsernameNotFoundException("用户不存在");
+        }
+    }
+
+    @Override
+    public java.util.List<Role> getUserRoles(Long userId) {
+        Optional<User> optional = userRepository.findById(userId);
+        if (optional.isPresent()) {
+            User user = optional.get();
+            return user.getRoles() != null ? user.getRoles() : new java.util.ArrayList<>();
+        }
+        throw new UsernameNotFoundException("用户不存在");
+    }
+
+    @Override
+    public java.util.List<Permission> getUserPermissions(Long userId) {
+        Optional<User> optional = userRepository.findById(userId);
+        if (optional.isPresent()) {
+            User user = optional.get();
+            // 从用户的所有角色中获取权限，去重
+            java.util.Set<Permission> permissionSet = new java.util.HashSet<>();
+            if (user.getRoles() != null) {
+                for (Role role : user.getRoles()) {
+                    if (role.getPermissions() != null) {
+                        permissionSet.addAll(role.getPermissions());
+                    }
+                }
+            }
+            return new java.util.ArrayList<>(permissionSet);
+        }
+        throw new UsernameNotFoundException("用户不存在");
+    }
+
+    @Override
+    public java.util.List<Permission> getUserMenus(Long userId) {
+        // 获取用户所有权限
+        java.util.List<Permission> allPermissions = getUserPermissions(userId);
+        // 筛选出菜单类型的权限（type=1）
+        java.util.List<Permission> menuPermissions = allPermissions.stream()
+                .filter(p -> p.getType() == 1 && p.getStatus() == 1)
+                .sorted(java.util.Comparator.comparing(Permission::getSort))
+                .collect(java.util.stream.Collectors.toList());
+        
+        // 构建菜单树
+        return buildMenuTree(menuPermissions);
+    }
+
+    /**
+     * 构建菜单树
+     * @param permissions 菜单权限列表
+     * @return 菜单树结构
+     */
+    private java.util.List<Permission> buildMenuTree(java.util.List<Permission> permissions) {
+        java.util.List<Permission> tree = new java.util.ArrayList<>();
+        // 先构建权限映射
+        java.util.Map<Long, Permission> permissionMap = new java.util.HashMap<>();
+        for (Permission permission : permissions) {
+            permissionMap.put(permission.getId(), permission);
+            // 初始化子权限列表
+            permission.setPermissions(new java.util.ArrayList<>());
+        }
+        
+        // 构建树结构
+        for (Permission permission : permissions) {
+            if (permission.getParentId() == 0) {
+                // 根节点
+                tree.add(permission);
+            } else {
+                // 子节点，找到父节点并添加
+                Permission parent = permissionMap.get(permission.getParentId());
+                if (parent != null) {
+                    parent.getPermissions().add(permission);
+                }
+            }
+        }
+        
+        return tree;
     }
 }

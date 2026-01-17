@@ -186,3 +186,63 @@ export const getMetrics = () => {
 export const getRecentActivities = () => {
   return axios.get('/admin/activities')
 }
+
+// 系统日志API
+// 获取系统日志
+export const getSystemLogs = (params) => {
+  return axios.get('/admin/logs', {
+    params
+  })
+}
+
+// 获取日志类型统计
+export const getLogStats = () => {
+  return axios.get('/admin/logs/stats')
+}
+
+// 删除日志
+export const deleteLog = (logId) => {
+  return axios.delete(`/admin/logs/${logId}`)
+}
+
+// 批量删除日志
+export const batchDeleteLogs = (logIds) => {
+  return axios.delete('/admin/logs/batch', {
+    data: logIds
+  })
+}
+
+// 清理日志
+export const cleanLogs = (beforeDate) => {
+  return axios.delete('/admin/logs/clean', {
+    params: {
+      beforeDate
+    }
+  })
+}
+
+// 系统设置API
+// 批量保存系统设置
+export const batchSaveSystemSettings = (settings) => {
+  return axios.post('/admin/config/batch-save', settings)
+}
+
+// 获取所有系统设置
+export const getAllSystemSettings = () => {
+  return axios.get('/admin/config/all')
+}
+
+// 获取启用的系统设置
+export const getEnabledSystemSettings = () => {
+  return axios.get('/admin/config/enabled')
+}
+
+// 初始化系统默认设置
+export const initSystemSettings = () => {
+  return axios.post('/admin/config/init-defaults')
+}
+
+// 刷新系统设置缓存
+export const refreshSystemSettingsCache = () => {
+  return axios.post('/admin/config/refresh-cache')
+}

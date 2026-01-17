@@ -174,6 +174,79 @@ CREATE TABLE IF NOT EXISTS `product_like` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='商品收藏表';
 ```
 
+### 2.8 权限表（permission）
+
+```sql
+CREATE TABLE IF NOT EXISTS `permission` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '权限ID',
+  `name` VARCHAR(50) NOT NULL COMMENT '权限名称',
+  `code` VARCHAR(50) NOT NULL COMMENT '权限编码',
+  `description` VARCHAR(200) DEFAULT NULL COMMENT '权限描述',
+  `type` TINYINT(1) NOT NULL COMMENT '权限类型（1:菜单, 2:按钮）',
+  `parent_id` BIGINT DEFAULT 0 COMMENT '父权限ID',
+  `path` VARCHAR(100) DEFAULT NULL COMMENT '菜单路径',
+  `component` VARCHAR(100) DEFAULT NULL COMMENT '组件路径',
+  `icon` VARCHAR(50) DEFAULT NULL COMMENT '菜单图标',
+  `sort` INT DEFAULT 0 COMMENT '排序值',
+  `status` TINYINT(1) DEFAULT 1 COMMENT '状态（0:禁用, 1:启用）',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_code` (`code`),
+  KEY `idx_parent_id` (`parent_id`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='权限表';
+```
+
+### 2.9 角色表（role）
+
+```sql
+CREATE TABLE IF NOT EXISTS `role` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '角色ID',
+  `name` VARCHAR(50) NOT NULL COMMENT '角色名称',
+  `code` VARCHAR(50) NOT NULL COMMENT '角色编码',
+  `description` VARCHAR(200) DEFAULT NULL COMMENT '角色描述',
+  `status` TINYINT(1) DEFAULT 1 COMMENT '状态（0:禁用, 1:启用）',
+  `create_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_code` (`code`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色表';
+```
+
+### 2.10 角色权限关联表（role_permission）
+
+```sql
+CREATE TABLE IF NOT EXISTS `role_permission` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `role_id` BIGINT NOT NULL COMMENT '角色ID',
+  `permission_id` BIGINT NOT NULL COMMENT '权限ID',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_role_permission` (`role_id`,`permission_id`),
+  KEY `idx_role_id` (`role_id`),
+  KEY `idx_permission_id` (`permission_id`),
+  CONSTRAINT `fk_role_permission_role` FOREIGN KEY (`role_id`) REFERENCES `role` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_role_permission_permission` FOREIGN KEY (`permission_id`) REFERENCES `permission` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='角色权限关联表';
+```
+
+### 2.11 用户角色关联表（user_role）
+
+```sql
+CREATE TABLE IF NOT EXISTS `user_role` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+  `user_id` BIGINT NOT NULL COMMENT '用户ID',
+  `role_id` BIGINT NOT NULL COMMENT '角色ID',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_role` (`user_id`,`role_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_role_id` (`role_id`),
+  CONSTRAINT `fk_user_role_user` FOREIGN KEY (`user_id`) REFERENCES `user` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_user_role_role` FOREIGN KEY (`role_id`) REFERENCES `role` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户角色关联表';
+```
+
 ## 3. 初始数据插入
 
 ### 3.1 插入管理员账户
@@ -182,6 +255,90 @@ CREATE TABLE IF NOT EXISTS `product_like` (
 -- 密码：admin123（BCrypt加密）
 INSERT INTO `user` (`username`, `email`, `password`, `status`, `role`, `created_at`, `updated_at`) 
 VALUES ('admin', 'admin@campuscycle.com', '$2a$10$7J1R7Z2X6V5C4B3N2M1L0K9J8H7G6F5E4D3C2B1A0', 1, 'ADMIN', NOW(), NOW());
+```
+
+### 3.2 插入初始角色
+
+```sql
+-- 插入系统角色
+INSERT INTO `role` (`name`, `code`, `description`, `status`) VALUES 
+('超级管理员', 'ADMIN', '系统超级管理员，拥有所有权限', 1),
+('普通用户', 'USER', '普通用户，拥有基本操作权限', 1);
+```
+
+### 3.3 插入初始权限
+
+```sql
+-- 系统管理菜单
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `path`, `component`, `icon`, `sort`, `status`) VALUES 
+('系统管理', 'sys_manage', '系统管理菜单', 1, 0, '/system', 'Layout', 'Setting', 1, 1),
+('用户管理', 'user_manage', '用户管理', 1, 1, '/system/user', 'system/user/index', 'User', 1, 1),
+('角色管理', 'role_manage', '角色管理', 1, 1, '/system/role', 'system/role/index', 'Team', 2, 1),
+('权限管理', 'permission_manage', '权限管理', 1, 1, '/system/permission', 'system/permission/index', 'Lock', 3, 1),
+('系统配置', 'config_manage', '系统配置', 1, 1, '/system/config', 'system/config/index', 'Config', 4, 1);
+
+-- 商品管理菜单
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `path`, `component`, `icon`, `sort`, `status`) VALUES 
+('商品管理', 'product_manage', '商品管理菜单', 1, 0, '/product', 'Layout', 'Goods', 2, 1),
+('商品列表', 'product_list', '商品列表', 1, 6, '/product/list', 'product/list/index', 'List', 1, 1),
+('商品审核', 'product_audit', '商品审核', 1, 6, '/product/audit', 'product/audit/index', 'CheckCircle', 2, 1);
+
+-- 交易管理菜单
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `path`, `component`, `icon`, `sort`, `status`) VALUES 
+('交易管理', 'transaction_manage', '交易管理菜单', 1, 0, '/transaction', 'Layout', 'Exchange', 3, 1),
+('交易列表', 'transaction_list', '交易列表', 1, 9, '/transaction/list', 'transaction/list/index', 'List', 1, 1);
+
+-- 数据统计菜单
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `path`, `component`, `icon`, `sort`, `status`) VALUES 
+('数据统计', 'stats_manage', '数据统计菜单', 1, 0, '/stats', 'Layout', 'BarChart3', 4, 1),
+('系统统计', 'system_stats', '系统统计', 1, 11, '/stats/system', 'stats/system/index', 'PieChart', 1, 1);
+
+-- 用户管理按钮权限
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `sort`, `status`) VALUES 
+('新增用户', 'user_add', '新增用户', 2, 2, 1, 1),
+('编辑用户', 'user_edit', '编辑用户', 2, 2, 2, 1),
+('删除用户', 'user_delete', '删除用户', 2, 2, 3, 1),
+('重置密码', 'user_reset_pwd', '重置密码', 2, 2, 4, 1),
+('分配角色', 'user_assign_role', '分配角色', 2, 2, 5, 1);
+
+-- 角色管理按钮权限
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `sort`, `status`) VALUES 
+('新增角色', 'role_add', '新增角色', 2, 3, 1, 1),
+('编辑角色', 'role_edit', '编辑角色', 2, 3, 2, 1),
+('删除角色', 'role_delete', '删除角色', 2, 3, 3, 1),
+('分配权限', 'role_assign_permission', '分配权限', 2, 3, 4, 1);
+
+-- 权限管理按钮权限
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `sort`, `status`) VALUES 
+('新增权限', 'permission_add', '新增权限', 2, 4, 1, 1),
+('编辑权限', 'permission_edit', '编辑权限', 2, 4, 2, 1),
+('删除权限', 'permission_delete', '删除权限', 2, 4, 3, 1);
+
+-- 商品管理按钮权限
+INSERT INTO `permission` (`name`, `code`, `description`, `type`, `parent_id`, `sort`, `status`) VALUES 
+('商品审核通过', 'product_pass', '商品审核通过', 2, 8, 1, 1),
+('商品审核拒绝', 'product_reject', '商品审核拒绝', 2, 8, 2, 1),
+('商品删除', 'product_delete', '商品删除', 2, 7, 3, 1);
+```
+
+### 3.4 插入角色权限关联
+
+```sql
+-- 为超级管理员分配所有权限
+INSERT INTO `role_permission` (`role_id`, `permission_id`) 
+SELECT 1, id FROM `permission`;
+
+-- 为普通用户分配基本权限
+INSERT INTO `role_permission` (`role_id`, `permission_id`) VALUES 
+(2, 7); -- 商品列表
+```
+
+### 3.5 插入用户角色关联
+
+```sql
+-- 为管理员用户分配超级管理员角色
+INSERT INTO `user_role` (`user_id`, `role_id`) 
+SELECT u.id, r.id FROM `user` u, `role` r WHERE u.username = 'admin' AND r.code = 'ADMIN';
 ```
 
 ### 3.2 插入商品分类

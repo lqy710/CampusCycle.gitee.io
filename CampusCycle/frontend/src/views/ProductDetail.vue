@@ -520,6 +520,76 @@
       <el-button type="primary" @click="goToHome">返回首页</el-button>
     </div>
   </div>
+  
+  <!-- 商品分享选择对话框 -->
+  <el-dialog
+    v-model="showShareDialog"
+    title="请选择要咨询的商品"
+    width="90%"
+    :before-close="() => showShareDialog = false"
+  >
+    <div class="share-product-list">
+      <!-- 当前商品 -->
+      <div class="share-product-item">
+        <div class="product-info">
+          <el-image
+            :src="currentImage"
+            fit="cover"
+            lazy
+            :fallback="''"
+            :unoptimized="true"
+            class="product-image"
+          ></el-image>
+          <div class="product-details">
+            <div class="product-title">{{ product.title }}</div>
+            <div class="product-price">¥{{ product.price }}</div>
+          </div>
+        </div>
+        <div class="product-actions">
+          <el-button size="small" type="info" @click="sendShareMessage(product)">
+            选择规格
+          </el-button>
+          <el-button size="small" type="primary" @click="sendShareMessage(product)">
+            发送
+          </el-button>
+        </div>
+      </div>
+      
+      <!-- 相关商品 -->
+      <div v-if="relatedProducts.length > 0" class="other-products">
+        <h3>本店其他商品</h3>
+        <div 
+          v-for="relatedProduct in relatedProducts" 
+          :key="relatedProduct.id" 
+          class="share-product-item"
+        >
+          <div class="product-info">
+            <el-image
+              :src="relatedProduct.image ? (relatedProduct.image.startsWith('http') ? relatedProduct.image : `http://localhost:8080${relatedProduct.image}`) : ''"
+              fit="cover"
+              lazy
+              :fallback="''"
+              :unoptimized="true"
+              class="product-image"
+              @error="$event.target.src='https://via.placeholder.com/100x100?text=No+Image'"
+            ></el-image>
+            <div class="product-details">
+              <div class="product-title">{{ relatedProduct.name || relatedProduct.title }}</div>
+              <div class="product-price">¥{{ relatedProduct.price }}</div>
+            </div>
+          </div>
+          <div class="product-actions">
+            <el-button size="small" type="info" @click="sendShareMessage(relatedProduct)">
+              选择规格
+            </el-button>
+            <el-button size="small" type="primary" @click="sendShareMessage(relatedProduct)">
+              发送
+            </el-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </el-dialog>
 </template>
 
 <script setup>
@@ -532,6 +602,7 @@ import useUserStore from '../stores/user'
 import * as reviewApi from '../api/reviews'
 import * as transactionApi from '../api/transactions'
 import * as userApi from '../api/user'
+import * as messageApi from '../api/messages'
 
 const route = useRoute()
 const router = useRouter()
@@ -888,9 +959,53 @@ const toggleFavorite = () => {
   ElMessage.success(isFavorite.value ? '已收藏' : '已取消收藏')
 }
 
+// 商品分享选择对话框
+const showShareDialog = ref(false)
 const shareProduct = () => {
-  // 这里添加分享逻辑
-  ElMessage.info('分享功能正在开发中')
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    goToLogin()
+    return
+  }
+  
+  if (!product.value || !product.value.userId) {
+    ElMessage.error('商品信息不完整')
+    return
+  }
+  
+  // 检查是否是自己的商品
+  if (userStore.userInfo?.id === product.value.userId) {
+    ElMessage.info('您不能分享自己发布的商品')
+    return
+  }
+  
+  // 显示商品分享选择对话框
+  showShareDialog.value = true
+}
+
+// 发送商品分享消息
+const sendShareMessage = async (selectedProduct) => {
+  try {
+    // 生成商品分享消息
+    const productUrl = `${window.location.origin}/product/${selectedProduct.id}`
+    const productImage = selectedProduct.images && selectedProduct.images.length > 0 
+      ? selectedProduct.images[0] 
+      : (selectedProduct.image || '')
+    
+    // 生成商品分享消息格式，便于消息组件识别和渲染
+    // 使用 name || title 确保能正确获取商品名称
+    const productName = selectedProduct.name || selectedProduct.title || '未命名商品'
+    const messageContent = `商品分享:\n商品名称: ${productName}\n商品价格: ¥${selectedProduct.price}\n商品图片: ${productImage}\n商品链接: ${productUrl}`
+    
+    // 发送消息给商家
+    await messageApi.sendMessage(product.value.userId, messageContent)
+    
+    ElMessage.success('商品已成功发送给商家')
+    showShareDialog.value = false
+  } catch (error) {
+    console.error('分享商品失败:', error)
+    ElMessage.error('分享商品失败，请稍后重试')
+  }
 }
 
 // 检查用户是否可以评价该商品
@@ -2153,5 +2268,92 @@ onBeforeUnmount(() => {
 .empty {
   text-align: center;
   padding: 50px 0;
+}
+
+/* 商品分享选择对话框样式 */
+.share-product-list {
+  padding: 16px 0;
+}
+
+.share-product-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  transition: all 0.3s ease;
+}
+
+.share-product-item:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.share-product-item .product-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.share-product-item .product-image {
+  width: 100px;
+  height: 100px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid #e5e7eb;
+  background: white;
+}
+
+.share-product-item .product-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-product-item .product-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+  margin-bottom: 8px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.share-product-item .product-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ef4444;
+}
+
+.share-product-item .product-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.share-product-item .product-actions .el-button {
+  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+.other-products {
+  margin-top: 24px;
+}
+
+.other-products h3 {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
 }
 </style>

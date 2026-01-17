@@ -9,8 +9,10 @@ import com.campuscycle.dto.CategoryDTO;
 import com.campuscycle.dto.ProductDTO;
 import com.campuscycle.dto.RecentActivityDTO;
 import com.campuscycle.dto.UserDTO;
+import com.campuscycle.entity.SystemConfig;
 import com.campuscycle.service.CategoryService;
 import com.campuscycle.service.ProductService;
+import com.campuscycle.service.SystemConfigService;
 import com.campuscycle.service.TransactionService;
 import com.campuscycle.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +48,9 @@ public class AdminController {
 
     @Autowired
     private CategoryService categoryService;
+    
+    @Autowired
+    private SystemConfigService systemConfigService;
 
     /**
      * 获取所有用户列表
@@ -366,6 +371,33 @@ public class AdminController {
     }
     
     /**
+     * 为用户分配角色
+     */
+    @PostMapping("/users/{userId}/roles")
+    public ResponseEntity<ResponseResult<String>> assignRoles(@PathVariable Long userId, @RequestBody java.util.List<Long> roleIds) {
+        userService.assignRoles(userId, roleIds);
+        return ResponseEntity.ok(ResponseResult.success("角色分配成功"));
+    }
+    
+    /**
+     * 获取用户的角色列表
+     */
+    @GetMapping("/users/{userId}/roles")
+    public ResponseEntity<ResponseResult<java.util.List<com.campuscycle.entity.Role>>> getUserRoles(@PathVariable Long userId) {
+        java.util.List<com.campuscycle.entity.Role> roles = userService.getUserRoles(userId);
+        return ResponseEntity.ok(ResponseResult.success(roles));
+    }
+    
+    /**
+     * 获取用户的权限列表
+     */
+    @GetMapping("/users/{userId}/permissions")
+    public ResponseEntity<ResponseResult<java.util.List<com.campuscycle.entity.Permission>>> getUserPermissions(@PathVariable Long userId) {
+        java.util.List<com.campuscycle.entity.Permission> permissions = userService.getUserPermissions(userId);
+        return ResponseEntity.ok(ResponseResult.success(permissions));
+    }
+    
+    /**
      * 获取关键指标数据
      */
     @GetMapping("/metrics")
@@ -575,5 +607,59 @@ public class AdminController {
             SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
             return sdf.format(date);
         }
+    }
+    
+    /**
+     * 系统设置：获取所有系统配置
+     */
+    @GetMapping("/system/settings")
+    public ResponseEntity<ResponseResult<List<SystemConfig>>> getAllSystemSettings() {
+        List<SystemConfig> settings = systemConfigService.getAllConfigs();
+        return ResponseEntity.ok(ResponseResult.success(settings));
+    }
+    
+    /**
+     * 系统设置：获取启用的系统配置
+     */
+    @GetMapping("/system/settings/enabled")
+    public ResponseEntity<ResponseResult<java.util.Map<String, String>>> getEnabledSystemSettings() {
+        java.util.Map<String, String> settings = systemConfigService.getEnabledConfigsMap();
+        return ResponseEntity.ok(ResponseResult.success(settings));
+    }
+    
+    /**
+     * 系统设置：保存系统配置
+     */
+    @PostMapping("/system/settings")
+    public ResponseEntity<ResponseResult<SystemConfig>> saveSystemSetting(@RequestBody SystemConfig setting) {
+        SystemConfig savedSetting = systemConfigService.saveConfig(setting);
+        return ResponseEntity.ok(ResponseResult.success(savedSetting));
+    }
+    
+    /**
+     * 系统设置：批量保存系统配置
+     */
+    @PostMapping("/system/settings/batch")
+    public ResponseEntity<ResponseResult<List<SystemConfig>>> batchSaveSystemSettings(@RequestBody List<SystemConfig> settings) {
+        List<SystemConfig> savedSettings = systemConfigService.saveConfigs(settings);
+        return ResponseEntity.ok(ResponseResult.success(savedSettings));
+    }
+    
+    /**
+     * 系统设置：初始化默认配置
+     */
+    @PostMapping("/system/settings/init")
+    public ResponseEntity<ResponseResult<String>> initSystemSettings() {
+        systemConfigService.initDefaultConfigs();
+        return ResponseEntity.ok(ResponseResult.success("系统默认配置初始化成功"));
+    }
+    
+    /**
+     * 系统设置：刷新配置缓存
+     */
+    @PostMapping("/system/settings/refresh-cache")
+    public ResponseEntity<ResponseResult<String>> refreshSystemSettingsCache() {
+        systemConfigService.refreshConfigCache();
+        return ResponseEntity.ok(ResponseResult.success("系统配置缓存刷新成功"));
     }
 }

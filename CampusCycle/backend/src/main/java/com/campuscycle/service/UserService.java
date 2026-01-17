@@ -141,4 +141,32 @@ public interface UserService extends UserDetailsService {
      * @return 最近注册的用户列表
      */
     java.util.List<User> getRecentUsers(int limit);
+    
+    /**
+     * 为用户分配角色
+     * @param userId 用户ID
+     * @param roleIds 角色ID列表
+     */
+    void assignRoles(Long userId, java.util.List<Long> roleIds);
+    
+    /**
+     * 获取用户的角色列表
+     * @param userId 用户ID
+     * @return 角色列表
+     */
+    java.util.List<com.campuscycle.entity.Role> getUserRoles(Long userId);
+    
+    /**
+     * 获取用户的权限列表
+     * @param userId 用户ID
+     * @return 权限列表
+     */
+    java.util.List<com.campuscycle.entity.Permission> getUserPermissions(Long userId);
+    
+    /**
+     * 获取用户的菜单权限
+     * @param userId 用户ID
+     * @return 菜单权限列表
+     */
+    java.util.List<com.campuscycle.entity.Permission> getUserMenus(Long userId);
 }

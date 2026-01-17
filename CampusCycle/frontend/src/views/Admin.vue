@@ -138,7 +138,7 @@
               <div class="card-header">
                 <span class="card-title">最近活动</span>
                 <div class="card-actions">
-                  <el-tabs v-model="activityTab" size="small" type="card" @tab-change="handleActivityTabChange">
+                  <el-tabs v-model="activityTab" size="small" type="card">
                     <el-tab-pane label="全部" name="all"></el-tab-pane>
                     <el-tab-pane label="用户" name="user"></el-tab-pane>
                     <el-tab-pane label="商品" name="product"></el-tab-pane>
@@ -335,7 +335,7 @@
             @selection-change="handleUserSelectionChange"
             @row-click="handleRowClick"
             class="users-table"
-            size="medium"
+            size="default"
           >
             <el-table-column type="selection" width="55" />
             <el-table-column prop="avatar" label="头像" width="80">
@@ -1113,7 +1113,7 @@
                 <div class="settings-card">
                   <h3 class="settings-section-title">平台基本信息</h3>
                   <p class="settings-section-desc">配置平台的基本信息，包括名称、描述、联系方式等</p>
-                  <el-form :model="settingsForm" :rules="settingsRules" ref="settingsForm" label-width="150px" class="settings-form">
+                  <el-form :model="settingsForm" :rules="settingsRules" ref="settingsFormRef" label-width="150px" class="settings-form">
                     <el-card class="form-card" shadow="hover" border-radius="12px">
                       <template #header>
                         <div class="card-header">
@@ -1124,7 +1124,7 @@
                         <el-input v-model="settingsForm.platformName" placeholder="请输入平台名称" size="large" />
                       </el-form-item>
                       <el-form-item label="平台描述" prop="platformDescription">
-                        <el-input v-model="settingsForm.platformDescription" type="textarea" placeholder="请输入平台描述" rows="4" size="large" />
+                        <el-input v-model="settingsForm.platformDescription" type="textarea" placeholder="请输入平台描述" :rows="4" size="large" />
                       </el-form-item>
                       <el-form-item label="联系邮箱" prop="contactEmail">
                         <el-input v-model="settingsForm.contactEmail" placeholder="请输入联系邮箱" size="large" />
@@ -1241,6 +1241,85 @@
                         </el-tree>
                       </div>
                     </el-card>
+                    
+                    <!-- 添加分类对话框 -->
+                    <el-dialog
+                      v-model="addCategoryDialogVisible"
+                      title="添加分类"
+                      width="500px"
+                    >
+                      <el-form :model="newCategory" :rules="categoryRules" ref="addCategoryForm">
+                        <el-form-item label="分类名称" prop="name">
+                          <el-input v-model="newCategory.name" placeholder="请输入分类名称" />
+                        </el-form-item>
+                        <el-form-item label="分类描述" prop="description">
+                          <el-input v-model="newCategory.description" type="textarea" placeholder="请输入分类描述" />
+                        </el-form-item>
+                        <el-form-item label="父分类">
+                          <el-select v-model="newCategory.parentId" placeholder="请选择父分类">
+                            <el-option label="无父分类" value=""></el-option>
+                            <el-option 
+                              v-for="category in categories" 
+                              :key="category.id" 
+                              :label="category.name" 
+                              :value="category.id"
+                            ></el-option>
+                          </el-select>
+                        </el-form-item>
+                        <el-form-item label="排序">
+                          <el-input-number v-model="newCategory.sort" :min="0" />
+                        </el-form-item>
+                        <el-form-item label="状态">
+                          <el-switch v-model="newCategory.status" :active-value="1" :inactive-value="0" />
+                        </el-form-item>
+                      </el-form>
+                      <template #footer>
+                        <span class="dialog-footer">
+                          <el-button @click="addCategoryDialogVisible = false">取消</el-button>
+                          <el-button type="primary" @click="addCategory">确认</el-button>
+                        </span>
+                      </template>
+                    </el-dialog>
+                    
+                    <!-- 编辑分类对话框 -->
+                    <el-dialog
+                      v-model="editCategoryDialogVisible"
+                      title="编辑分类"
+                      width="500px"
+                    >
+                      <el-form :model="editingCategory" :rules="categoryRules" ref="editCategoryForm">
+                        <el-form-item label="分类名称" prop="name">
+                          <el-input v-model="editingCategory.name" placeholder="请输入分类名称" />
+                        </el-form-item>
+                        <el-form-item label="分类描述" prop="description">
+                          <el-input v-model="editingCategory.description" type="textarea" placeholder="请输入分类描述" />
+                        </el-form-item>
+                        <el-form-item label="父分类">
+                          <el-select v-model="editingCategory.parentId" placeholder="请选择父分类">
+                            <el-option label="无父分类" value=""></el-option>
+                            <el-option 
+                              v-for="category in categories" 
+                              :key="category.id" 
+                              :label="category.name" 
+                              :value="category.id"
+                              :disabled="isSubCategory(category.id, editingCategory.id)"
+                            ></el-option>
+                          </el-select>
+                        </el-form-item>
+                        <el-form-item label="排序">
+                          <el-input-number v-model="editingCategory.sort" :min="0" />
+                        </el-form-item>
+                        <el-form-item label="状态">
+                          <el-switch v-model="editingCategory.status" :active-value="1" :inactive-value="0" />
+                        </el-form-item>
+                      </el-form>
+                      <template #footer>
+                        <span class="dialog-footer">
+                          <el-button @click="editCategoryDialogVisible = false">取消</el-button>
+                          <el-button type="primary" @click="updateCategory">确认</el-button>
+                        </span>
+                      </template>
+                    </el-dialog>
                   </div>
                 </div>
               </el-tab-pane>
@@ -1329,7 +1408,7 @@
                             <el-icon><Search /></el-icon>
                           </template>
                         </el-input>
-                        <el-select v-model="logTypeFilter" placeholder="日志类型" clearable size="large">
+                        <el-select v-model="logTypeFilter" placeholder="日志类型" clearable size="large" @change="searchLogs">
                           <el-option label="全部" value="" />
                           <el-option label="操作日志" value="operation" />
                           <el-option label="错误日志" value="error" />
@@ -1341,23 +1420,39 @@
                           range-separator="至"
                           start-placeholder="开始日期"
                           end-placeholder="结束日期"
+                          format="YYYY-MM-DD HH:mm:ss"
+                          value-format="YYYY-MM-DD HH:mm:ss"
                           size="large"
+                          @change="searchLogs"
                         ></el-date-picker>
                         <el-button type="primary" :icon="Search" size="large" @click="searchLogs">查询</el-button>
                       </div>
-                      <el-table :data="logs" style="width: 100%" stripe class="logs-table">
+                      <el-table :data="logs" style="width: 100%" stripe class="logs-table" v-loading="logLoading">
                         <el-table-column prop="id" label="ID" width="80" />
-                        <el-table-column prop="type" label="类型" width="120">
+                        <el-table-column prop="logType" label="类型" width="120">
                           <template #default="scope">
-                            <el-tag :type="getLogTypeTagType(scope.row.type)">
-                              {{ getLogTypeName(scope.row.type) }}
+                            <el-tag :type="getLogTypeTagType(scope.row.logType)">
+                              {{ getLogTypeName(scope.row.logType) }}
                             </el-tag>
                           </template>
                         </el-table-column>
                         <el-table-column prop="content" label="内容" min-width="300" show-overflow-tooltip />
                         <el-table-column prop="userName" label="操作用户" width="120" />
                         <el-table-column prop="createdAt" label="创建时间" width="180" />
+                        <el-table-column prop="ip" label="IP地址" width="120" show-overflow-tooltip />
                       </el-table>
+                      <div class="logs-pagination">
+                        <el-pagination
+                          v-model:current-page="logPage"
+                          v-model:page-size="logPageSize"
+                          :total="logTotal"
+                          :page-sizes="[10, 20, 50, 100]"
+                          layout="total, sizes, prev, pager, next, jumper"
+                          @size-change="handleLogSizeChange"
+                          @current-change="handleLogCurrentChange"
+                          size="large"
+                        ></el-pagination>
+                      </div>
                     </el-card>
                   </div>
                 </div>
@@ -1924,6 +2019,85 @@
             </template>
           </el-dialog>
         </div>
+        
+        <!-- 添加分类对话框 -->
+        <el-dialog
+          v-model="addCategoryDialogVisible"
+          title="添加分类"
+          width="500px"
+        >
+          <el-form :model="newCategory" :rules="categoryRules" ref="addCategoryForm">
+            <el-form-item label="分类名称" prop="name">
+              <el-input v-model="newCategory.name" placeholder="请输入分类名称" />
+            </el-form-item>
+            <el-form-item label="分类描述" prop="description">
+              <el-input v-model="newCategory.description" type="textarea" placeholder="请输入分类描述" />
+            </el-form-item>
+            <el-form-item label="父分类">
+              <el-select v-model="newCategory.parentId" placeholder="请选择父分类">
+                <el-option label="无父分类" value=""></el-option>
+                <el-option 
+                  v-for="category in categories" 
+                  :key="category.id" 
+                  :label="category.name" 
+                  :value="category.id"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="排序">
+              <el-input-number v-model="newCategory.sort" :min="0" />
+            </el-form-item>
+            <el-form-item label="状态">
+              <el-switch v-model="newCategory.status" :active-value="1" :inactive-value="0" />
+            </el-form-item>
+          </el-form>
+          <template #footer>
+            <span class="dialog-footer">
+              <el-button @click="addCategoryDialogVisible = false">取消</el-button>
+              <el-button type="primary" @click="addCategory">确认</el-button>
+            </span>
+          </template>
+        </el-dialog>
+        
+        <!-- 编辑分类对话框 -->
+        <el-dialog
+          v-model="editCategoryDialogVisible"
+          title="编辑分类"
+          width="500px"
+        >
+          <el-form :model="editingCategory" :rules="categoryRules" ref="editCategoryForm">
+            <el-form-item label="分类名称" prop="name">
+              <el-input v-model="editingCategory.name" placeholder="请输入分类名称" />
+            </el-form-item>
+            <el-form-item label="分类描述" prop="description">
+              <el-input v-model="editingCategory.description" type="textarea" placeholder="请输入分类描述" />
+            </el-form-item>
+            <el-form-item label="父分类">
+              <el-select v-model="editingCategory.parentId" placeholder="请选择父分类">
+                <el-option label="无父分类" value=""></el-option>
+                <el-option 
+                  v-for="category in categories" 
+                  :key="category.id" 
+                  :label="category.name" 
+                  :value="category.id"
+                  :disabled="isSubCategory(category.id, editingCategory.id)"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="排序">
+              <el-input-number v-model="editingCategory.sort" :min="0" />
+            </el-form-item>
+            <el-form-item label="状态">
+              <el-switch v-model="editingCategory.status" :active-value="1" :inactive-value="0" />
+            </el-form-item>
+          </el-form>
+          <template #footer>
+            <span class="dialog-footer">
+              <el-button @click="editCategoryDialogVisible = false">取消</el-button>
+              <el-button type="primary" @click="updateCategory">确认</el-button>
+            </span>
+          </template>
+        </el-dialog>
         
         <!-- 商品详情对话框 -->
         <el-dialog
@@ -2592,7 +2766,10 @@ const handleMenuSelect = (index) => {
     loadMetrics()
     loadRecentActivities()
   } else if (index === 'settings') {
-    // 系统设置页面，暂时不需要加载数据
+    // 系统设置页面，加载分类数据、系统日志和系统设置
+    loadCategories()
+    loadLogs()
+    loadSystemSettings()
   }
 }
 
@@ -3605,6 +3782,33 @@ const settingsForm = reactive({
   defaultCategory: '1'
 })
 
+// 加载系统设置
+const loadSystemSettings = async () => {
+  try {
+    const response = await adminApi.getAllSystemSettings()
+    
+    // 将返回的设置映射到表单中
+    if (response && Array.isArray(response)) {
+      const settingsMap = response.reduce((map, setting) => {
+        map[setting.configKey] = setting.configValue
+        return map
+      }, {})
+      
+      // 更新表单数据
+      settingsForm.platformName = settingsMap['platform.name'] || '校园闲置平台'
+      settingsForm.platformDescription = settingsMap['platform.description'] || '一个专注于校园闲置物品交易的平台'
+      settingsForm.contactEmail = settingsMap['platform.contact.email'] || 'admin@example.com'
+      settingsForm.contactPhone = settingsMap['platform.contact.phone'] || '13800138000'
+      settingsForm.productReviewEnabled = settingsMap['system.product.review.enabled'] === '1'
+      settingsForm.newUserReviewEnabled = settingsMap['system.new.user.review.enabled'] === '1'
+      settingsForm.defaultCategory = settingsMap['system.default.category'] || '1'
+    }
+  } catch (error) {
+    console.error('加载系统设置失败:', error)
+    ElMessage.error('加载系统设置失败: ' + (error.response?.data?.message || error.message || '未知错误'))
+  }
+}
+
 // 设置表单验证规则
 const settingsRules = {
   platformName: [
@@ -3641,31 +3845,88 @@ const selectedRole = ref(null)
 const selectedPermissions = ref([1, 2])
 
 // 日志管理相关变量
-const logs = ref([
-  { id: 1, type: 'operation', content: '管理员修改了系统设置', userName: 'admin', createdAt: '2023-12-24 10:00:00' },
-  { id: 2, type: 'error', content: '商品上传失败', userName: 'user1', createdAt: '2023-12-24 09:30:00' },
-  { id: 3, type: 'system', content: '系统定时任务执行成功', userName: 'system', createdAt: '2023-12-24 08:00:00' }
-])
+const logs = ref([])
+const logPage = ref(1)
+const logPageSize = ref(10)
+const logTotal = ref(0)
+const logLoading = ref(false)
 
 const logSearchQuery = ref('')
 const logTypeFilter = ref('')
 const logDateRange = ref([])
 
+// 加载系统日志
+const loadLogs = async (page = 1, size = 10) => {
+  logLoading.value = true
+  try {
+    const params = {
+      page: page - 1, // 转换为后端需要的0-based页码
+      size,
+      keyword: logSearchQuery.value || undefined,
+      logType: logTypeFilter.value || undefined
+    }
+    
+    if (logDateRange.value && logDateRange.value.length === 2) {
+      params.startTime = formatDateForApi(logDateRange.value[0])
+      params.endTime = formatDateForApi(logDateRange.value[1])
+    }
+    
+    const response = await adminApi.getSystemLogs(params)
+    
+    // 检查响应数据结构（响应拦截器已处理ResponseResult格式，直接返回Page对象）
+    if (response && response.content) {
+      // 直接返回Page对象的情况
+      logs.value = response.content || []
+      logTotal.value = response.totalElements || 0
+    } else {
+      // 响应格式不符合预期
+      logs.value = []
+      logTotal.value = 0
+    }
+    
+    logPage.value = page // 保持前端为1-based页码
+    logPageSize.value = size
+    
+    // 可选：添加调试信息
+    console.log('日志加载成功:', { logs: logs.value.length, total: logTotal.value })
+  } catch (error) {
+    console.error('加载日志失败:', error)
+    logs.value = []
+    logTotal.value = 0
+    ElMessage.error('加载日志失败: ' + (error.response?.data?.message || error.message || '未知错误'))
+  } finally {
+    logLoading.value = false
+  }
+}
+
+// 格式化日期为API需要的格式
+const formatDateForApi = (date) => {
+  if (!(date instanceof Date)) {
+    date = new Date(date)
+  }
+  return date.toISOString().slice(0, 19).replace('T', ' ')
+}
+
 // 保存设置
 const saveSettings = async () => {
   try {
-    // 这里应该调用API保存设置
-    await ElMessageBox.confirm('确定要保存系统设置吗？', '保存设置确认', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
+    // 准备系统配置数据
+    const systemConfigs = [
+      { configKey: 'platform.name', configValue: settingsForm.platformName, configName: '平台名称', configType: 'string', status: 1 },
+      { configKey: 'platform.description', configValue: settingsForm.platformDescription, configName: '平台描述', configType: 'string', status: 1 },
+      { configKey: 'platform.contact.email', configValue: settingsForm.contactEmail, configName: '联系邮箱', configType: 'string', status: 1 },
+      { configKey: 'platform.contact.phone', configValue: settingsForm.contactPhone, configName: '联系电话', configType: 'string', status: 1 },
+      { configKey: 'system.product.review.enabled', configValue: settingsForm.productReviewEnabled ? '1' : '0', configName: '商品审核开关', configType: 'boolean', status: 1 },
+      { configKey: 'system.new.user.review.enabled', configValue: settingsForm.newUserReviewEnabled ? '1' : '0', configName: '新用户审核开关', configType: 'boolean', status: 1 },
+      { configKey: 'system.default.category', configValue: settingsForm.defaultCategory, configName: '默认商品分类', configType: 'string', status: 1 }
+    ]
+    
+    // 调用API保存设置
+    await adminApi.batchSaveSystemSettings(systemConfigs)
     
     ElMessage.success('系统设置已保存')
   } catch (error) {
-    if (error.name !== 'Cancel') {
-      ElMessage.error('保存设置失败: ' + (error.response?.data?.message || error.message))
-    }
+    ElMessage.error('保存设置失败: ' + (error.response?.data?.message || error.message || '未知错误'))
   }
 }
 
@@ -3722,7 +3983,17 @@ const deleteRole = (roleId) => {
 
 // 日志管理相关方法
 const searchLogs = () => {
-  ElMessage.info('日志查询功能待实现')
+  loadLogs(1) // 从第1页开始搜索
+}
+
+// 处理日志分页大小变化
+const handleLogSizeChange = (newSize) => {
+  loadLogs(1, newSize) // 重置为第1页
+}
+
+// 处理日志当前页变化
+const handleLogCurrentChange = (newPage) => {
+  loadLogs(newPage, logPageSize.value) // 直接使用1-based页码
 }
 
 const getLogTypeTagType = (type) => {

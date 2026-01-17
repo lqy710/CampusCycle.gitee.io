@@ -132,27 +132,77 @@
             </div>
             
             <!-- 交易消息内容 -->
-            <div v-if="isTransactionMessage(message)" class="transaction-message-wrapper">
-              <div class="transaction-message-content">
-                <div class="transaction-header">
-                  <div class="transaction-title">{{ message.content }}</div>
-                </div>
-                <div class="transaction-item">
-                  <div class="product-image">
-                    <!-- 商品图片占位 -->
+            <div v-if="isTransactionMessage(message)" class="product-share-message-wrapper other-message">
+              <div class="product-share-message-content">
+                <div class="product-card transaction-card">
+                  <div class="product-card-image">
+                    <!-- 显示商品图片 -->
+                    <img 
+                      v-if="message.productImage" 
+                      :src="message.productImage" 
+                      :alt="extractProductName(message.content)" 
+                      class="product-image"
+                      @error="$event.target.style.display='none'"
+                    />
+                    <!-- 使用内部图片占位方案 -->
                     <div class="image-placeholder">
                       <el-icon><Goods /></el-icon>
                     </div>
                   </div>
-                  <div class="product-info">
-                    <div class="product-name">{{ extractProductName(message.content) }}</div>
-                    <div class="product-price">¥{{ extractProductPrice(message.content) }}</div>
-                    <!-- 交易状态标签 -->
-                    <el-tag size="small" class="status-tag">{{ extractTransactionStatus(message.content) }}</el-tag>
+                  <div class="product-card-info">
+                    <div class="product-card-title">{{ extractProductName(message.content) || '未命名商品' }}</div>
+                    <div class="product-card-price">¥{{ extractProductPrice(message.content) }}</div>
+                    <div class="product-card-desc">{{ message.content }}</div>
+                    <div class="product-card-actions transaction-actions">
+                      <el-button size="small" type="info" @click="viewTransaction(extractTransactionId(message))">查看商品</el-button>
+                      <el-button size="small" type="primary" @click="viewTransaction(extractTransactionId(message))">去下单</el-button>
+                    </div>
                   </div>
                 </div>
-                <div class="transaction-actions">
-                  <el-button size="small" type="primary" @click="viewTransaction(extractTransactionId(message))">查看详情</el-button>
+              </div>
+              <div class="message-time">{{ formatTime(message.createdAt) }}</div>
+            </div>
+            
+            <!-- 商品分享消息内容 -->
+            <div 
+              v-else-if="isProductShareMessage(message)" 
+              :class="['product-share-message-wrapper', isMyMessage(message) ? 'my-message' : 'other-message']"
+            >
+              <div class="product-share-message-content">
+                <div class="product-card">
+                  <div class="product-card-image">
+                    <!-- 同时渲染图片和占位符，通过CSS控制显示 -->
+                    <div class="image-placeholder">
+                      <el-icon><Goods /></el-icon>
+                    </div>
+                    <img 
+                      v-if="extractSharedProductImage(message.content)" 
+                      :src="extractSharedProductImage(message.content)" 
+                      :alt="extractSharedProductName(message.content)" 
+                      class="product-image"
+                      @error="$event.target.style.display='none'"
+                    />
+                  </div>
+                  <div class="product-card-info">
+                    <div class="product-card-title">{{ extractSharedProductName(message.content) || '未命名商品' }}</div>
+                    <div class="product-card-price">{{ extractSharedProductPrice(message.content) || '¥0.00' }}</div>
+                    <div class="product-card-actions">
+                      <el-button 
+                        size="small" 
+                        type="info" 
+                        @click="viewSharedProduct(message)"
+                      >
+                        查看商品
+                      </el-button>
+                      <el-button 
+                        size="small" 
+                        type="primary" 
+                        @click="goToBuyProduct(message)"
+                      >
+                        去下单
+                      </el-button>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="message-time">{{ formatTime(message.createdAt) }}</div>
@@ -203,23 +253,121 @@
       </div>
     </div>
   </div>
+  
+  <!-- 商品详情弹窗 -->
+  <el-dialog
+    v-model="showProductDetailDialog"
+    title="商品信息"
+    width="80%"
+    :before-close="handleDialogClose"
+  >
+    <div class="product-detail-dialog">
+      <h2 class="product-name">{{ currentProductDetail.name }}</h2>
+      <div class="product-price">{{ currentProductDetail.price }}</div>
+      
+      <div class="product-basic-info">
+        <div class="product-image-container">
+          <div class="image-placeholder">
+            <el-icon><Goods /></el-icon>
+          </div>
+          <img 
+            :src="currentProductDetail.image" 
+            :alt="currentProductDetail.name" 
+            class="product-image"
+            v-if="currentProductDetail.image"
+            @error="$event.target.style.display='none'"
+          />
+        </div>
+        <div class="basic-info">
+          <div class="info-item">
+            <span class="label">分类：</span>
+            <el-tag>{{ currentProductDetail.category || '未分类' }}</el-tag>
+          </div>
+          <div class="info-item">
+            <span class="label">发布时间：</span>
+            <span>{{ currentProductDetail.createdAt || '未知' }}</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="product-description-section">
+        <h3>商品描述</h3>
+        <div class="product-description">{{ currentProductDetail.description || '暂无描述' }}</div>
+      </div>
+    </div>
+    
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="handleDialogClose">关闭</el-button>
+        <el-button type="primary" @click="openProductDetailLink">查看商品详情</el-button>
+      </span>
+    </template>
+  </el-dialog>
+  
+  <!-- 交易对话框 -->
+  <el-dialog
+    v-model="showTransactionDialog"
+    title="发起交易"
+    width="500px"
+    :before-close="handleTransactionDialogClose"
+  >
+    <el-form
+      ref="transactionFormRef"
+      :model="transactionForm"
+      :rules="transactionRules"
+      label-width="120px"
+    >
+      <el-form-item label="商品名称" prop="productName">
+        <el-input v-model="transactionForm.productName" disabled></el-input>
+      </el-form-item>
+      <el-form-item label="商品价格" prop="price">
+        <el-input v-model="transactionForm.price" disabled></el-input>
+      </el-form-item>
+      <el-form-item label="交易方式" prop="deliveryMethod">
+        <el-select v-model="transactionForm.deliveryMethod" placeholder="请选择交易方式">
+          <el-option label="当面交易" :value="1"></el-option>
+          <el-option label="快递配送" :value="2"></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="交易地点/地址" prop="deliveryAddress">
+        <el-input v-model="transactionForm.deliveryAddress" placeholder="请输入交易地点或地址"></el-input>
+      </el-form-item>
+      <el-form-item label="备注" prop="remark">
+        <el-input
+            v-model="transactionForm.remark"
+            type="textarea"
+            :rows="3"
+            placeholder="请输入备注信息（可选）"
+          ></el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="handleTransactionDialogClose">取消</el-button>
+        <el-button type="primary" @click="submitTransaction" :loading="submitting">确认交易</el-button>
+      </span>
+    </template>
+  </el-dialog>
 </template>
 
 <script setup>
-import { ref, onMounted, watch, computed } from 'vue'
+import { ref, onMounted, watch, computed, reactive } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import useUserStore from '../stores/user'
 import { useWebSocketStore } from '../stores/websocket'
 import { useMessageStore } from '../stores/message'
+import useProductStore from '../stores/product'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowRight, Goods } from '@element-plus/icons-vue'
 import * as messageApi from '../api/messages'
+import * as transactionApi from '../api/transactions'
 
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 const webSocketStore = useWebSocketStore()
 const messageStore = useMessageStore()
+const productStore = useProductStore()
 
 // 数据
 const conversations = ref([])
@@ -229,6 +377,49 @@ const currentMessages = ref([])
 const messageInput = ref('')
 const messagesContainer = ref(null)
 const searchQuery = ref('')
+
+// 商品图片缓存，用于存储已获取的商品图片
+const productImageCache = reactive({})
+
+// 商品详情弹窗
+const showProductDetailDialog = ref(false)
+const currentProductDetail = ref({
+  name: '',
+  price: '',
+  image: '',
+  description: '',
+  category: '',
+  createdAt: '',
+  link: ''
+})
+
+// 交易对话框
+const showTransactionDialog = ref(false)
+const submitting = ref(false)
+const transactionForm = reactive({
+  productName: '',
+  price: '',
+  deliveryMethod: '',
+  deliveryAddress: '',
+  remark: ''
+})
+const transactionRules = reactive({
+  deliveryMethod: [
+    { required: true, message: '请选择交易方式', trigger: 'change' }
+  ],
+  deliveryAddress: [
+    { required: true, message: '请输入交易地点或地址', trigger: 'blur' }
+  ]
+})
+const transactionFormRef = ref(null)
+
+// 当前选中的商品信息（用于交易）
+const currentTransactionProduct = ref({
+  id: '',
+  name: '',
+  price: '',
+  link: ''
+})
 
 // 从localStorage获取当前用户信息
 const getCurrentUser = () => {
@@ -281,6 +472,14 @@ const isTransactionMessage = (message) => {
     return false
   }
   return message.content.includes('交易 ') || message.content.includes('您有一个新的交易请求')
+}
+
+// 检查消息是否是商品分享消息
+const isProductShareMessage = (message) => {
+  if (!message || !message.content || typeof message.content !== 'string') {
+    return false
+  }
+  return message.content.includes('商品分享:') && message.content.includes('商品名称:') && message.content.includes('商品价格:')
 }
 
 // 从交易消息中提取商品名称
@@ -362,6 +561,293 @@ const extractTransactionId = (message) => {
   return null
 }
 
+// 从商品分享消息中提取商品名称
+const extractSharedProductName = (messageContent) => {
+  if (!messageContent) return '未命名商品'
+  
+  console.log('提取商品名称，消息内容:', messageContent)
+  
+  // 尝试按固定格式提取
+  const nameRegex = /商品名称:(.*?)[\n\r]/g
+  let match = nameRegex.exec(messageContent)
+  if (match && match[1]) {
+    const name = match[1].trim()
+    console.log('按格式提取到商品名称:', name)
+    // 即使提取到空字符串，也返回默认值
+    return name || '未命名商品'
+  }
+  
+  // 尝试直接匹配商品名称（针对可能的旧格式或格式错误）
+  const productNameMatch = messageContent.match(/商品分享:\s*(.*?)\s*\n/)
+  if (productNameMatch && productNameMatch[1]) {
+    const name = productNameMatch[1].trim()
+    console.log('直接匹配到商品名称:', name)
+    return name || '未命名商品'
+  }
+  
+  // 尝试匹配所有非换行字符（作为最后的兜底）
+  match = messageContent.match(/商品名称:(.*)/)
+  if (match && match[1]) {
+    const name = match[1].trim()
+    console.log('兜底匹配到商品名称:', name)
+    return name || '未命名商品'
+  }
+  
+  // 尝试从商品链接中提取商品ID，作为最后的尝试
+  const productIdMatch = messageContent.match(/\/product\/(\d+)/)
+  if (productIdMatch && productIdMatch[1]) {
+    const productId = productIdMatch[1]
+    console.log('从链接提取到商品ID:', productId)
+    return `商品ID: ${productId}`
+  }
+  
+  console.log('未提取到商品名称')
+  return '未命名商品'
+}
+
+// 从商品分享消息中提取商品价格
+const extractSharedProductPrice = (messageContent) => {
+  if (!messageContent) return '¥0.00'
+  
+  console.log('提取商品价格，消息内容:', messageContent)
+  
+  // 尝试按固定格式提取
+  const priceRegex = /商品价格:(.*?)[\n\r]/g
+  let match = priceRegex.exec(messageContent)
+  if (match && match[1]) {
+    let price = match[1].trim()
+    // 确保价格带有¥符号
+    if (!price.startsWith('¥')) {
+      price = '¥' + price
+    }
+    console.log('按格式提取到商品价格:', price)
+    return price
+  }
+  
+  // 尝试匹配价格（针对可能的旧格式或格式错误）
+  const priceMatch = messageContent.match(/¥(\d+\.\d+)/)
+  if (priceMatch && priceMatch[0]) {
+    console.log('直接匹配到商品价格:', priceMatch[0])
+    return priceMatch[0]
+  }
+  
+  console.log('未提取到商品价格')
+  return '¥0.00'
+}
+
+// 从商品分享消息中提取商品链接
+const extractSharedProductLink = (messageContent) => {
+  if (!messageContent) return ''
+  
+  console.log('提取商品链接，消息内容:', messageContent)
+  
+  // 1. 按固定格式提取商品链接（优先级最高）
+  const linkRegex = /商品链接:(.*?)[\n\r]/g
+  const linkMatch = linkRegex.exec(messageContent)
+  if (linkMatch && linkMatch[1]) {
+    const link = linkMatch[1].trim()
+    console.log('按格式提取到商品链接:', link)
+    return link
+  }
+  
+  // 2. 提取图片链接（用于显示商品图片）
+  const imageRegex = /商品图片:(.*?)[\n\r]/g
+  const imageMatch = imageRegex.exec(messageContent)
+  if (imageMatch && imageMatch[1]) {
+    console.log('按格式提取到图片链接:', imageMatch[1].trim())
+  }
+  
+  // 3. 如果没有找到固定格式的链接，尝试从所有URL中选择最合适的
+  const allUrls = messageContent.match(/https?:\/\/[^\s]+/g) || []
+  console.log('找到所有URL:', allUrls)
+  
+  // 过滤掉图片URL，选择商品页面URL
+  const nonImageUrls = allUrls.filter(url => {
+    const lowerUrl = url.toLowerCase()
+    return !lowerUrl.endsWith('.jpg') && 
+           !lowerUrl.endsWith('.jpeg') && 
+           !lowerUrl.endsWith('.png') && 
+           !lowerUrl.endsWith('.gif') && 
+           !lowerUrl.endsWith('.webp')
+  })
+  
+  console.log('过滤后的非图片URL:', nonImageUrls)
+  
+  // 如果有非图片URL，返回第一个
+  if (nonImageUrls.length > 0) {
+    console.log('返回非图片URL:', nonImageUrls[0])
+    return nonImageUrls[0]
+  }
+  
+  // 如果没有非图片URL，返回第一个URL
+  if (allUrls.length > 0) {
+    console.log('没有非图片URL，返回第一个URL:', allUrls[0])
+    return allUrls[0]
+  }
+  
+  console.log('未提取到链接')
+  return ''
+}
+
+// 从商品分享消息中提取商品图片
+const extractSharedProductImage = (messageContent) => {
+  if (!messageContent) return ''
+  
+  const imageRegex = /商品图片:(.*?)[\n\r]/g
+  const match = imageRegex.exec(messageContent)
+  return match && match[1] ? match[1].trim() : ''
+}
+
+// 处理弹窗关闭
+const handleDialogClose = () => {
+  showProductDetailDialog.value = false
+  // 重置商品详情数据
+  currentProductDetail.value = {
+    name: '',
+    price: '',
+    image: '',
+    description: '',
+    category: '',
+    createdAt: '',
+    link: ''
+  }
+}
+
+// 打开商品详情链接
+const openProductDetailLink = () => {
+  if (!currentProductDetail.value.link) {
+    ElMessage.warning('商品链接无效')
+    return
+  }
+  
+  try {
+    window.open(currentProductDetail.value.link, '_blank')
+  } catch (error) {
+    console.error('打开商品链接失败:', error)
+    ElMessage.error('打开商品链接失败，请稍后重试')
+  }
+}
+
+// 处理交易对话框关闭
+const handleTransactionDialogClose = () => {
+  showTransactionDialog.value = false
+  resetTransactionForm()
+}
+
+// 重置交易表单
+const resetTransactionForm = () => {
+  if (transactionFormRef.value) {
+    transactionFormRef.value.resetFields()
+  }
+  Object.assign(transactionForm, {
+    productName: '',
+    price: '',
+    deliveryMethod: '',
+    deliveryAddress: '',
+    remark: ''
+  })
+}
+
+// 提交交易
+const submitTransaction = async () => {
+  if (!transactionFormRef.value) return
+  
+  await transactionFormRef.value.validate(async (valid) => {
+    if (valid) {
+      submitting.value = true
+      try {
+        await transactionApi.createTransaction(
+          currentTransactionProduct.value.id,
+          parseFloat(currentTransactionProduct.value.price.replace('¥', '')),
+          transactionForm.deliveryMethod,
+          transactionForm.deliveryAddress,
+          transactionForm.remark
+        )
+        ElMessage.success('交易发起成功')
+        showTransactionDialog.value = false
+        resetTransactionForm()
+      } catch (error) {
+        console.error('发起交易失败:', error)
+        ElMessage.error('发起交易失败，请稍后重试')
+      } finally {
+        submitting.value = false
+      }
+    }
+  })
+}
+
+// 去下单 - 显示交易对话框
+const goToBuyProduct = (message) => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  
+  if (!message || !message.content) {
+    ElMessage.warning('商品信息不完整')
+    return
+  }
+  
+  // 提取商品信息
+  const name = extractSharedProductName(message.content)
+  const price = extractSharedProductPrice(message.content)
+  const link = extractSharedProductLink(message.content)
+  
+  // 解析商品ID（从链接中提取）
+  const productIdMatch = link.match(/\/product\/(\d+)/)
+  const productId = productIdMatch ? productIdMatch[1] : ''
+  
+  // 设置当前交易商品信息
+  currentTransactionProduct.value = {
+    id: productId,
+    name: name || '未命名商品',
+    price: price || '¥0.00',
+    link: link
+  }
+  
+  // 设置交易表单初始值
+  transactionForm.productName = name || '未命名商品'
+  transactionForm.price = price || '¥0.00'
+  
+  // 显示交易对话框
+  showTransactionDialog.value = true
+}
+
+// 查看共享商品
+const viewSharedProduct = (message) => {
+  if (!message || !message.content) {
+    ElMessage.warning('商品信息不完整')
+    return
+  }
+  
+  console.log('查看商品，消息内容:', message.content)
+  
+  // 提取商品信息
+  const name = extractSharedProductName(message.content)
+  const price = extractSharedProductPrice(message.content)
+  const image = extractSharedProductImage(message.content)
+  const link = extractSharedProductLink(message.content)
+  
+  // 解析发布时间（简单示例，实际可能需要更复杂的解析）
+  const createdAt = new Date().toLocaleString('zh-CN')
+  
+  // 设置商品详情
+  currentProductDetail.value = {
+    name: name || '未命名商品',
+    price: price || '¥0.00',
+    image: image,
+    description: message.content.split('\n').find(line => line.includes('商品名称:')) ? 
+      '商品分享信息' : message.content,
+    category: '运动户外', // 默认分类，实际可以从商品信息中提取
+    createdAt: createdAt,
+    link: link
+  }
+  
+  // 显示商品详情弹窗
+  showProductDetailDialog.value = true
+}
+
 console.log('isMyMessage函数已定义')
 
 // 过滤对话列表
@@ -415,6 +901,9 @@ const loadMessages = async (conversationId) => {
     currentMessages.value = messagesData
     await messageApi.markMessagesAsRead(conversationId)
     await messageStore.fetchUnreadCount()
+    
+    // 为交易消息添加商品图片
+    await addProductImagesToMessages()
   } catch (error) {
     console.error('获取对话消息失败:', error)
     ElMessage.error('获取对话消息失败')
@@ -530,6 +1019,44 @@ const deleteConversation = (conversationId) => {
       ElMessage.success('对话已删除')
     }
   }).catch(() => {})
+}
+
+// 获取商品图片
+const getProductImage = async (productName) => {
+  // 如果商品图片已缓存，直接返回
+  if (productImageCache[productName]) {
+    return productImageCache[productName]
+  }
+  
+  try {
+    // 搜索商品
+    const searchResult = await productStore.searchProducts(productName, null, 1, 1)
+    
+    if (searchResult && searchResult.list && searchResult.list.length > 0) {
+      const product = searchResult.list[0]
+      // 商品图片可以是product.image或product.images[0]
+      const productImage = product.images && product.images.length > 0 ? product.images[0] : product.image || ''
+      productImageCache[productName] = productImage
+      return productImage
+    }
+  } catch (error) {
+    console.error('获取商品图片失败:', error)
+  }
+  
+  return ''
+}
+
+// 为交易消息添加商品图片
+const addProductImagesToMessages = async () => {
+  for (const message of currentMessages.value) {
+    if (isTransactionMessage(message) && !message.productImage) {
+      const productName = extractProductName(message.content)
+      if (productName) {
+        const productImage = await getProductImage(productName)
+        message.productImage = productImage
+      }
+    }
+  }
 }
 
 // 格式化时间
@@ -1186,6 +1713,370 @@ onMounted(async () => {
   padding: 6px 16px;
   font-size: 14px;
   border-radius: 6px;
+}
+
+/* 商品分享消息样式 */
+.product-share-message-wrapper {
+  display: flex;
+  flex-direction: column;
+  margin: 0 12px;
+  width: 100%;
+}
+
+/* 对方消息 - 左侧 */
+.product-share-message-wrapper.other-message {
+  align-items: flex-start;
+}
+
+/* 自己消息 - 右侧 */
+.product-share-message-wrapper.my-message {
+  align-items: flex-end;
+}
+
+.product-share-message-content {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+  width: fit-content;
+  max-width: 90%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s;
+}
+
+/* 自己消息样式 */
+.product-share-message-wrapper.my-message .product-share-message-content {
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
+  border-color: #ff7a00;
+}
+
+.product-share-message-wrapper.my-message .product-card {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.product-share-message-content:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.product-card {
+  display: flex;
+  gap: 12px;
+  background: #fafafa;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.product-card-image { width: 100px; height: 100px; flex-shrink: 0; background: white; border: 1px solid #e5e7eb; overflow: hidden; position: relative; }
+
+/* 确保图片和占位符正确显示 */
+.product-card-image .image-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fafb;
+  z-index: 1;
+}
+
+.product-card-image .product-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  z-index: 2;
+}
+
+.product-card-image .product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+}
+
+.product-card-info {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.product-card-title {
+  font-size: 14px;
+  color: #1f2937;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-card-price {
+  font-size: 20px;
+  color: #ff7a00;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+/* 自己消息的价格颜色 */
+.product-share-message-wrapper.my-message .product-card-price {
+  color: #ff7a00;
+}
+
+.product-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.product-card-actions .el-button {
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+.product-card-actions .el-button[type="info"] {
+  background: #f0f9ff;
+  color: #0369a1;
+  border: 1px solid #bae6fd;
+}
+
+.product-card-actions .el-button[type="info"]:hover {
+  background: #e0f2fe;
+}
+
+.product-card-actions .el-button[type="primary"] {
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
+  color: white;
+  border: none;
+}
+
+.product-card-actions .el-button[type="primary"]:hover {
+  background: linear-gradient(135deg, #e66a00 0%, #ff8c1a 100%);
+}
+
+/* 交易卡片特定样式 */
+.transaction-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  transition: all 0.3s ease;
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  background-color: white;
+}
+
+.transaction-card:hover {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  transform: translateY(-2px);
+  border-color: #ff7a00;
+}
+
+/* 商品卡片描述样式 */
+.product-card-desc {
+  font-size: 13px;
+  color: #475569;
+  margin-bottom: 16px;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+/* 交易卡片操作按钮样式 */
+.transaction-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.transaction-actions .el-button {
+  flex: 1;
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.transaction-actions .el-button[type="info"] {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+}
+
+.transaction-actions .el-button[type="info"]:hover {
+  background: #e2e8f0;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.transaction-actions .el-button[type="primary"] {
+  background: linear-gradient(135deg, #ff7a00 0%, #ff9533 100%);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+}
+
+
+
+/* 商品图片样式优化 */
+.product-card-image .product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover .product-image {
+  transform: scale(1.05);
+}
+
+/* 商品卡片标题样式优化 */
+.product-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 6px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 商品卡片价格样式优化 */
+.product-card-price {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ff7a00;
+  margin-bottom: 8px;
+  line-height: 1;
+}
+
+/* 商品详情弹窗样式 */
+.product-detail-dialog {
+  padding: 20px 0;
+}
+
+.product-detail-dialog .product-name {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 16px;
+}
+
+.product-detail-dialog .product-price {
+  font-size: 32px;
+  font-weight: 800;
+  color: #ef4444;
+  margin-bottom: 24px;
+}
+
+.product-detail-dialog .product-basic-info {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.product-image-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+}
+
+.product-image-container .image-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f9fafb;
+  z-index: 1;
+}
+
+.product-detail-dialog .product-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 2;
+}
+
+.product-detail-dialog .basic-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
+}
+
+.product-detail-dialog .info-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.product-detail-dialog .info-item .label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #6b7280;
+  min-width: 80px;
+}
+
+.product-detail-dialog .info-item .el-tag {
+  font-size: 14px;
+  padding: 6px 12px;
+}
+
+.product-detail-dialog .product-description-section {
+  margin-bottom: 24px;
+}
+
+.product-detail-dialog .product-description-section h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 12px;
+}
+
+.product-detail-dialog .product-description {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #4b5563;
+  white-space: pre-wrap;
+  background: #f9fafb;
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
 }
 
 /* 输入区域 */

@@ -9,6 +9,8 @@ import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * 用户实体类
@@ -56,9 +58,9 @@ public class User implements UserDetails {
     private String avatar;
     
     /**
-     * 角色：USER/ADMIN
+     * 角色：兼容旧数据，后续将移除
      */
-    @Column(name = "role", nullable = false, length = 20)
+    @Column(name = "role", length = 20)
     private String role;
     
     /**
@@ -82,12 +84,41 @@ public class User implements UserDetails {
     private Date updatedAt;
     
     /**
+     * 用户拥有的角色列表
+     */
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "user_role",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private List<Role> roles;
+    
+    /**
      * 重写UserDetails接口方法，返回用户权限
      */
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         Collection<GrantedAuthority> authorities = new ArrayList<>();
-        authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+        
+        // 从角色中获取权限
+        if (roles != null && !roles.isEmpty()) {
+            for (Role role : roles) {
+                // 添加角色权限
+                authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getCode()));
+                
+                // 添加角色拥有的具体权限
+                if (role.getPermissions() != null && !role.getPermissions().isEmpty()) {
+                    for (Permission permission : role.getPermissions()) {
+                        authorities.add(new SimpleGrantedAuthority(permission.getCode()));
+                    }
+                }
+            }
+        } else if (role != null) {
+            // 兼容旧数据
+            authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+        }
+        
         return authorities;
     }
     
