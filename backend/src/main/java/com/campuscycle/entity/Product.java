@@ -116,6 +116,31 @@ public class Product {
     private Integer viewCount = 0;
     
     /**
+     * 库存数量（默认为1，二手商品通常只有一件）
+     */
+    @Column(name = "stock", nullable = false)
+    private Integer stock = 1;
+    
+    /**
+     * 锁定状态：0-未锁定 1-已锁定（交易中）
+     */
+    @Column(name = "locked", nullable = false)
+    private Integer locked = 0;
+    
+    /**
+     * 锁定时间（用于超时自动解锁）
+     */
+    @Column(name = "locked_at")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date lockedAt;
+    
+    /**
+     * 锁定用户ID（当前锁定商品的用户）
+     */
+    @Column(name = "locked_by")
+    private Long lockedBy;
+    
+    /**
      * 创建时间
      */
     @Column(name = "created_at", nullable = false)

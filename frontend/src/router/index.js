@@ -19,6 +19,7 @@ import Activities from '../views/Activities.vue'
 import ActivityDetail from '../views/ActivityDetail.vue'
 import UserAgreement from '../views/UserAgreement.vue'
 import PrivacyPolicy from '../views/PrivacyPolicy.vue'
+import Cart from '../views/Cart.vue'
 
 const routes = [
   {
@@ -127,6 +128,11 @@ const routes = [
     path: '/privacy-policy',
     name: 'PrivacyPolicy',
     component: PrivacyPolicy
+  },
+  {
+    path: '/cart',
+    name: 'Cart',
+    component: Cart
   }
 ]
 

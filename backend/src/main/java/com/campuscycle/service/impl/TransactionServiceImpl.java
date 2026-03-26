@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 
@@ -42,6 +43,7 @@ public class TransactionServiceImpl implements TransactionService {
      * 创建交易（使用DTO）
      */
     @Override
+    @Transactional
     @CacheEvict(value = "transactions", allEntries = true)
     public TransactionDTO createTransaction(CreateTransactionDTO createTransactionDTO, User buyer) throws BusinessException {
         // 获取商品
@@ -58,14 +60,35 @@ public class TransactionServiceImpl implements TransactionService {
             throw new BusinessException("不能购买自己的商品");
         }
         
-        // 移除交易限制，允许同时发起多个交易
-        // 注释掉以下限制代码，允许用户对同一商品发起多个交易
-        /*
-        Transaction existingTransaction = transactionRepository.findByProductAndBuyer(product, buyer);
-        if (existingTransaction != null && existingTransaction.getStatus() != 2 && existingTransaction.getStatus() != 3) {
-            throw new BusinessException("已有未完成的交易");
+        // 检查库存
+        if (product.getStock() == null || product.getStock() <= 0) {
+            throw new BusinessException("商品库存不足");
         }
-        */
+        
+        // 检查商品是否被锁定
+        if (product.getLocked() != null && product.getLocked() == 1) {
+            // 检查锁定是否超时（30分钟）
+            if (product.getLockedAt() != null) {
+                long lockDuration = System.currentTimeMillis() - product.getLockedAt().getTime();
+                if (lockDuration < 30 * 60 * 1000) {
+                    // 未超时，不允许创建交易
+                    throw new BusinessException("商品正在被其他用户交易中，请稍后再试");
+                } else {
+                    // 超时，自动解锁
+                    product.setLocked(0);
+                    product.setLockedAt(null);
+                    product.setLockedBy(null);
+                }
+            } else {
+                throw new BusinessException("商品正在被其他用户交易中，请稍后再试");
+            }
+        }
+        
+        // 锁定商品
+        product.setLocked(1);
+        product.setLockedAt(new Date());
+        product.setLockedBy(buyer.getId());
+        productRepository.save(product);
         
         // 创建交易
         Transaction transaction = new Transaction();
@@ -94,6 +117,7 @@ public class TransactionServiceImpl implements TransactionService {
      * 更新交易状态
      */
     @Override
+    @Transactional
     @CacheEvict(value = "transactions", allEntries = true)
     public TransactionDTO updateTransactionStatus(Long transactionId, Integer status, User user) throws BusinessException {
         // 获取交易
@@ -114,10 +138,29 @@ public class TransactionServiceImpl implements TransactionService {
         // 保存交易
         Transaction updatedTransaction = transactionRepository.save(transaction);
         
-        // 如果交易完成，更新商品状态
+        // 获取商品
+        Product product = transaction.getProduct();
+        
+        // 如果交易完成，更新商品状态和库存
         if (status == 2) {
-            Product product = transaction.getProduct();
-            product.setStatus(2); // 已售出
+            // 扣减库存
+            if (product.getStock() != null && product.getStock() > 0) {
+                product.setStock(product.getStock() - 1);
+            }
+            // 更新商品状态为已售出
+            product.setStatus(2);
+            // 解除锁定
+            product.setLocked(0);
+            product.setLockedAt(null);
+            product.setLockedBy(null);
+            productRepository.save(product);
+        }
+        
+        // 如果交易取消，解除商品锁定
+        if (status == 3) {
+            product.setLocked(0);
+            product.setLockedAt(null);
+            product.setLockedBy(null);
             productRepository.save(product);
         }
         

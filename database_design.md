@@ -218,20 +218,7 @@
 **索引**：
 - 普通索引：product_id, create_time
 
-### 2.15 虚拟试穿历史表（try_on_history）
-
-| 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
-| --- | --- | --- | --- | --- |
-| id | BIGINT | - | PRIMARY KEY, AUTO_INCREMENT | 试穿ID |
-| user_id | BIGINT | - | NOT NULL, FOREIGN KEY (user_id) REFERENCES user(id) | 用户ID |
-| product_id | BIGINT | - | NOT NULL, FOREIGN KEY (product_id) REFERENCES product(id) | 商品ID |
-| try_on_time | DATETIME | - | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 试穿时间 |
-| result_url | VARCHAR | 255 | - | 试穿结果URL |
-
-**索引**：
-- 普通索引：user_id, product_id, try_on_time
-
-### 2.16 校园表（campus）
+### 2.15 校园表（campus）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -244,7 +231,7 @@
 - 唯一索引：name
 - 普通索引：create_time
 
-### 2.17 系统配置表（system_config）
+### 2.16 系统配置表（system_config）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -258,7 +245,7 @@
 - 唯一索引：key
 - 普通索引：create_time
 
-### 2.18 系统日志表（system_log）
+### 2.17 系统日志表（system_log）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -270,7 +257,7 @@
 **索引**：
 - 普通索引：operator_id, create_time
 
-### 2.19 AI聊天历史表（ai_chat_history）
+### 2.18 AI聊天历史表（ai_chat_history）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -283,7 +270,7 @@
 **索引**：
 - 普通索引：user_id, create_time
 
-### 2.20 活动表（activity）
+### 2.19 活动表（activity）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -308,7 +295,7 @@
 **索引**：
 - 普通索引：creator_id, status, create_time, start_time, end_time
 
-### 2.21 活动商品表（activity_product）
+### 2.20 活动商品表（activity_product）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -324,7 +311,7 @@
 **索引**：
 - 普通索引：activity_id, product_id
 
-### 2.22 活动参与表（activity_participation）
+### 2.21 活动参与表（activity_participation）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -338,7 +325,7 @@
 **索引**：
 - 普通索引：activity_id, user_id, status
 
-### 2.23 活动评论表（activity_comment）
+### 2.22 活动评论表（activity_comment）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -352,7 +339,7 @@
 **索引**：
 - 普通索引：activity_id, user_id, create_time
 
-### 2.24 活动提醒表（activity_reminder）
+### 2.23 活动提醒表（activity_reminder）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -366,7 +353,7 @@
 - 唯一索引：activity_id, user_id, reminder_type（联合唯一索引）
 - 普通索引：activity_id, user_id
 
-### 2.25 活动数据表（activity_data）
+### 2.24 活动数据表（activity_data）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -382,7 +369,7 @@
 **索引**：
 - 普通索引：activity_id, date
 
-### 2.26 关注表（follow）
+### 2.25 关注表（follow）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -396,7 +383,7 @@
 - 唯一索引：follower_id, followed_id（联合唯一索引，防止重复关注）
 - 普通索引：follower_id, followed_id, created_at
 
-### 2.27 通知表（notification）
+### 2.26 通知表（notification）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -413,7 +400,7 @@
 **索引**：
 - 普通索引：user_id, type, is_read, created_at
 
-### 2.28 购物车表（cart_items）
+### 2.27 购物车表（cart_items）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -427,7 +414,7 @@
 **索引**：
 - 普通索引：user_id, product_id
 
-### 2.29 屏蔽关键词表（blocked_keyword）
+### 2.28 屏蔽关键词表（blocked_keyword）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -441,14 +428,14 @@
 - 唯一索引：keyword
 - 普通索引：created_at
 
-### 2.30 信用等级规则表（credit_level_rule）
+### 2.29 信用等级规则表（credit_level_rule）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
 | id | BIGINT | - | PRIMARY KEY, AUTO_INCREMENT | 规则ID |
 | level_name | VARCHAR | 20 | NOT NULL | 等级名称 |
-| min_score | INT | - | NOT NULL | 最低分数 |
-| max_score | INT | - | NOT NULL | 最高分数 |
+| min_score | INT | - | NOT NULL | 最低分数（范围：0-100） |
+| max_score | INT | - | NOT NULL | 最高分数（范围：0-100） |
 | description | TEXT | - | - | 描述 |
 | sort | INT | - | NOT NULL | 排序 |
 | status | INT | - | NOT NULL, DEFAULT 1 | 状态（0:禁用, 1:启用） |
@@ -458,7 +445,14 @@
 **索引**：
 - 普通索引：min_score, max_score, sort, status
 
-### 2.31 权限表（permission）
+**信用等级说明**：
+- 优秀：90-100分
+- 良好：80-89分
+- 一般：60-79分
+- 较差：40-59分
+- 差：0-39分
+
+### 2.30 权限表（permission）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -480,7 +474,7 @@
 - 唯一索引：code
 - 普通索引：parent_id, status
 
-### 2.32 角色表（role）
+### 2.31 角色表（role）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -496,7 +490,7 @@
 - 唯一索引：code
 - 普通索引：status
 
-### 2.33 用户角色关联表（user_role）
+### 2.32 用户角色关联表（user_role）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
@@ -508,7 +502,7 @@
 - 唯一索引：user_id, role_id（联合唯一索引）
 - 普通索引：user_id, role_id
 
-### 2.34 角色权限关联表（role_permission）
+### 2.33 角色权限关联表（role_permission）
 
 | 字段名 | 数据类型 | 长度 | 约束条件 | 描述 |
 | --- | --- | --- | --- | --- |
