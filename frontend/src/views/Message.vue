@@ -3157,7 +3157,8 @@ const showMessageNotification = (message) => {
 
 // 生命周期
 onMounted(async () => {
-  loadConversations()
+  // 先加载对话列表
+  await loadConversations()
   
   // 如果用户已登录且WebSocket未连接，则连接WebSocket
   if (userStore.isLoggedIn && !webSocketStore.isConnected && userStore.token) {

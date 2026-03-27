@@ -6,6 +6,7 @@ import com.campuscycle.dto.TransactionDTO;
 import com.campuscycle.entity.Product;
 import com.campuscycle.entity.Transaction;
 import com.campuscycle.entity.User;
+import com.campuscycle.repository.CartItemRepository;
 import com.campuscycle.repository.ProductRepository;
 import com.campuscycle.repository.TransactionRepository;
 import com.campuscycle.service.MessageService;
@@ -36,6 +37,9 @@ public class TransactionServiceImpl implements TransactionService {
     
     @Autowired
     private MessageService messageService;
+    
+    @Autowired
+    private CartItemRepository cartItemRepository;
     
 
     
@@ -118,7 +122,7 @@ public class TransactionServiceImpl implements TransactionService {
      */
     @Override
     @Transactional
-    @CacheEvict(value = "transactions", allEntries = true)
+    @CacheEvict(value = {"transactions", "products"}, allEntries = true)
     public TransactionDTO updateTransactionStatus(Long transactionId, Integer status, User user) throws BusinessException {
         // 获取交易
         Transaction transaction = transactionRepository.findById(transactionId)
@@ -154,6 +158,9 @@ public class TransactionServiceImpl implements TransactionService {
             product.setLockedAt(null);
             product.setLockedBy(null);
             productRepository.save(product);
+            
+            // 交易完成，从买家购物车中移除该商品
+            cartItemRepository.deleteByUserIdAndProductId(transaction.getBuyer().getId(), product.getId());
         }
         
         // 如果交易取消，解除商品锁定

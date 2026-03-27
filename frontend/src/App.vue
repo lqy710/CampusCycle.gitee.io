@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import useUserStore from './stores/user'
 import { useMessageStore } from './stores/message'
 import useProductStore from './stores/product'
-import { House, Search, ShoppingBag, User, Message, SwitchButton, ChatDotRound, Menu, Close, Calendar } from '@element-plus/icons-vue'
+import { House, Search, ShoppingBag, User, Message, SwitchButton, ChatDotRound, Menu, Close, Calendar, ShoppingCart } from '@element-plus/icons-vue'
 import { ElMessage, ElAutocomplete } from 'element-plus'
 
 const router = useRouter()
@@ -183,6 +183,13 @@ watch(
           <template v-else>
             <!-- 所有用户显示完整用户菜单 -->
             <div class="user-area">
+              <!-- 购物车 -->
+              <el-tooltip content="购物车" placement="bottom" effect="light">
+                <div class="cart-icon" @click="$router.push('/cart')" role="button" tabindex="0" aria-label="购物车" @keypress.enter="$router.push('/cart')" @keypress.space="$router.push('/cart')">
+                  <el-icon aria-hidden="true"><ShoppingCart /></el-icon>
+                </div>
+              </el-tooltip>
+              
               <!-- 消息通知 -->
               <el-tooltip content="消息" placement="bottom" effect="light">
                 <div class="notification-icon" @click="$router.push('/messages')" role="button" tabindex="0" aria-label="消息通知" :aria-describedby="messageStore.unreadMessageCount > 0 ? 'notification-count' : undefined" @keypress.enter="$router.push('/messages')" @keypress.space="$router.push('/messages')">
@@ -733,6 +740,30 @@ watch(
   transition: all var(--transition-normal);
   font-size: 18px;
   border: 2px solid transparent;
+}
+
+/* 购物车图标 */
+.cart-icon {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--border-radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-dark-800);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  font-size: 18px;
+  border: 2px solid transparent;
+}
+
+.cart-icon:hover {
+  background: var(--color-dark-700);
+  color: var(--color-primary);
+  transform: translateY(-2px);
+  border-color: var(--color-primary-transparent);
 }
 
 .notification-icon:hover {

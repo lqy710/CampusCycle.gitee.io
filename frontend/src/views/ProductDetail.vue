@@ -702,6 +702,7 @@ import * as reviewApi from '../api/reviews'
 import * as transactionApi from '../api/transactions'
 import * as userApi from '../api/user'
 import * as messageApi from '../api/messages'
+import * as cartApi from '../api/cart'
 import axios from 'axios'
 
 
@@ -1139,17 +1140,16 @@ const addToCart = async () => {
   }
   
   try {
-    // 调用后端API添加到购物车
-    await axios.post('/cart/add', {}, {
-      params: {
-        userId: userStore.userInfo.id,
-        productId: product.value.id,
-        quantity: 1
-      }
+    await cartApi.addToCart(product.value.id, 1)
+    ElMessage({
+      type: 'success',
+      message: '已加入购物车',
+      duration: 3000,
+      showClose: true,
+      grouping: true,
     })
-    ElMessage.success('已加入购物车')
   } catch (error) {
-    ElMessage.error(error.response?.data?.message || '加入购物车失败，请重试')
+    ElMessage.error(error.message || '加入购物车失败，请重试')
   }
 }
 
@@ -1826,108 +1826,128 @@ onBeforeUnmount(() => {
 .action-buttons {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-lg);
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: var(--border-radius-xl);
-  border: 1px solid var(--color-dark-700);
+  gap: 16px;
+  padding: 24px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FFFBF7 100%);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 122, 0, 0.1);
   box-sizing: border-box;
   overflow: visible;
-  box-shadow: var(--shadow-md);
-  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 24px rgba(255, 122, 0, 0.08);
   margin-bottom: var(--spacing-xl);
 }
 
 .main-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
+  gap: 12px;
 }
 
 .primary-btn, .secondary-btn {
   font-size: 16px;
-  font-weight: 600;
-  padding: var(--spacing-lg) var(--spacing-xl);
-  border-radius: var(--border-radius-lg);
-  transition: all var(--transition-normal);
+  font-weight: 700;
+  padding: 16px 24px;
+  border-radius: 14px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   width: 100%;
-  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
 }
 
 .primary-btn {
-  background: var(--color-primary-gradient);
-  color: var(--color-text-inverse);
+  background: linear-gradient(135deg, #FF7A00 0%, #FF9533 100%);
+  color: white;
   border: none;
+  box-shadow: 0 4px 16px rgba(255, 122, 0, 0.35);
+}
+
+.primary-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+  transform: translateX(-100%);
+  transition: transform 0.3s ease;
+}
+
+.primary-btn:hover::before {
+  transform: translateX(0);
 }
 
 .secondary-btn {
-  border: 2px solid var(--color-primary);
-  color: var(--color-primary);
-  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #FF7A00;
+  color: #FF7A00;
+  background: rgba(255, 122, 0, 0.05);
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 122, 0, 0.1);
 }
 
 .primary-btn:hover, .secondary-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px var(--color-primary-transparent);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(255, 122, 0, 0.3);
 }
 
 .primary-btn:active, .secondary-btn:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 6px var(--color-primary-transparent);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(255, 122, 0, 0.25);
 }
 
 .action-icons {
   display: flex;
   justify-content: center;
-  gap: var(--spacing-xl);
-  padding: var(--spacing-md) 0 var(--spacing-sm);
-  border-top: 1px dashed var(--color-dark-700);
+  gap: 20px;
+  padding: 16px 0 0;
+  border-top: 1px dashed rgba(255, 122, 0, 0.2);
   margin-top: 4px;
 }
 
 .favorite-btn, .share-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
-  border: 2px solid var(--color-dark-600);
-  color: var(--color-text-secondary);
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #FFF5EE 0%, #FFFFFF 100%);
+  border: 2px solid rgba(255, 122, 0, 0.15);
+  color: #FF7A00;
   font-size: 24px;
-  transition: all var(--transition-normal);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px rgba(255, 122, 0, 0.1);
 }
 
 .favorite-btn :deep(svg), .share-btn :deep(svg) {
-  font-size: 20px !important;
+  font-size: 22px !important;
   color: currentColor;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   display: block;
 }
 
 .favorite-btn:hover, .share-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-color: #ff7a00;
-  color: #ff7a00;
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 20px rgba(255, 122, 0, 0.2);
+  border-color: #FF7A00;
+  background: linear-gradient(135deg, #FFE8D6 0%, #FFF5EE 100%);
 }
 
 .favorite-btn.active {
-  color: #EF4444;
-  background: rgba(239, 68, 68, 0.1);
-  border-color: #EF4444;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+  color: #FF4444;
+  background: linear-gradient(135deg, rgba(255, 68, 68, 0.1) 0%, rgba(255, 68, 68, 0.05) 100%);
+  border-color: #FF4444;
+  box-shadow: 0 4px 16px rgba(255, 68, 68, 0.2);
 }
 
 .favorite-btn.active:hover {
-  color: #DC2626;
-  border-color: #DC2626;
-  background: rgba(220, 38, 38, 0.15);
+  color: #E53935;
+  border-color: #E53935;
+  background: linear-gradient(135deg, rgba(255, 68, 68, 0.15) 0%, rgba(255, 68, 68, 0.08) 100%);
 }
 
 /* 卖家信息卡片 */
