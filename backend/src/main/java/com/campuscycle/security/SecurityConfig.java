@@ -115,6 +115,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/system/export").permitAll()
                         // 暂时允许所有管理员接口匿名访问，用于测试
                         .requestMatchers("/api/admin/**").permitAll()
+                        // 允许统计接口匿名访问
+                        .requestMatchers("/api/statistics/**").permitAll()
                         // 允许WebSocket端点匿名访问（认证通过STOMP connectHeaders传递）
                         .requestMatchers("/ws/chat/**").permitAll()
                         // 允许在线状态API访问

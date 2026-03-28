@@ -165,24 +165,83 @@
           <!-- 操作按钮区域 -->
           <div class="action-buttons">
             <div class="main-actions">
-              <el-button
-                type="primary"
-                size="large"
-                @click="() => { handleDialogOpen(); showTransactionDialog = true; }"
-                :disabled="!userStore.isLoggedIn || product.status !== 1"
-                class="primary-btn"
-              >
-                立即购买
-              </el-button>
-              <el-button
-                type="info"
-                size="large"
-                @click="addToCart"
-                :disabled="!userStore.isLoggedIn || product.status !== 1"
-                class="secondary-btn"
-              >
-                加入购物车
-              </el-button>
+              <!-- 在售状态 -->
+              <template v-if="product.status === 1">
+                <el-button
+                  type="primary"
+                  size="large"
+                  @click="handleReserve"
+                  :disabled="!userStore.isLoggedIn || product.userId === userStore.userInfo?.id"
+                  class="primary-btn"
+                >
+                  预订商品
+                </el-button>
+                <el-button
+                  type="info"
+                  size="large"
+                  @click="addToCart"
+                  :disabled="!userStore.isLoggedIn || product.userId === userStore.userInfo?.id"
+                  class="secondary-btn"
+                >
+                  加入购物车
+                </el-button>
+              </template>
+              
+              <!-- 已预订状态 -->
+              <template v-else-if="product.status === 2">
+                <el-button
+                  v-if="product.reservedBy === userStore.userInfo?.id"
+                  type="danger"
+                  size="large"
+                  @click="handleCancelReservation"
+                  class="primary-btn"
+                >
+                  取消预订
+                </el-button>
+                <el-button
+                  v-else-if="product.userId === userStore.userInfo?.id"
+                  type="success"
+                  size="large"
+                  @click="handleConfirmTransaction"
+                  class="primary-btn"
+                >
+                  确认交易
+                </el-button>
+                <el-button
+                  v-else
+                  type="info"
+                  size="large"
+                  disabled
+                  class="secondary-btn"
+                >
+                  已被预订
+                </el-button>
+              </template>
+              
+              <!-- 交易中状态 -->
+              <template v-else-if="product.status === 3">
+                <el-button
+                  type="success"
+                  size="large"
+                  @click="handleCompleteTransaction"
+                  :disabled="!userStore.isLoggedIn || (product.reservedBy !== userStore.userInfo?.id && product.userId !== userStore.userInfo?.id)"
+                  class="primary-btn"
+                >
+                  完成交易
+                </el-button>
+              </template>
+              
+              <!-- 已售出状态 -->
+              <template v-else-if="product.status === 4">
+                <el-button
+                  type="info"
+                  size="large"
+                  disabled
+                  class="secondary-btn"
+                >
+                  已售出
+                </el-button>
+              </template>
             </div>
             <div class="action-icons">
               <el-button
@@ -553,28 +612,14 @@
       
       <!-- 相关推荐 -->
       <div class="related-products">
-        <h2>相关推荐</h2>
-        <div class="related-product-grid">
-          <div
-            v-for="relatedProduct in relatedProducts"
-            :key="relatedProduct.id"
-            class="related-product-card"
-            @click="goToProductDetail(relatedProduct.id)"
-          >
-            <div class="related-product-image">
-              <img
-                :src="relatedProduct.image || relatedProduct.images?.[0] || placeholder200"
-                alt="商品图片"
-                class="related-product-img"
-                @error="(e) => { e.target.src = placeholder200 }"
-              >
-            </div>
-            <div class="related-product-info">
-              <div class="related-product-title">{{ relatedProduct.name || relatedProduct.title }}</div>
-              <div class="related-product-price">¥{{ relatedProduct.price }}</div>
-            </div>
-          </div>
-        </div>
+        <RecommendationSection
+          title="相似商品推荐"
+          type="similar"
+          :product-id="product?.id"
+          :limit="8"
+          :columns="4"
+          :show-refresh="true"
+        />
       </div>
       
       <!-- 移动端固定操作按钮 -->
@@ -693,16 +738,18 @@
 <script setup>
 import { ref, onMounted, reactive, computed, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ElMessage, ElRate, ElForm, ElImageViewer } from 'element-plus'
+import { ElMessage, ElRate, ElForm, ElImageViewer, ElMessageBox } from 'element-plus'
 import { VideoPause, VideoPlay, Check, Star, StarFilled, Share, CircleCheck, CircleClose, Warning, User } from '@element-plus/icons-vue'
 import useProductStore from '../stores/product'
 import useUserStore from '../stores/user'
 import { useFavoriteStore } from '../stores/favorite'
+import RecommendationSection from '../components/RecommendationSection.vue'
 import * as reviewApi from '../api/reviews'
 import * as transactionApi from '../api/transactions'
 import * as userApi from '../api/user'
 import * as messageApi from '../api/messages'
 import * as cartApi from '../api/cart'
+import * as reservationApi from '../api/reservation'
 import axios from 'axios'
 
 
@@ -778,9 +825,27 @@ const stockStatus = computed(() => {
     }
   } else if (product.value?.status === 2) {
     return {
+      type: 'warning',
+      icon: Warning,
+      text: '已预订'
+    }
+  } else if (product.value?.status === 3) {
+    return {
+      type: 'primary',
+      icon: CircleCheck,
+      text: '交易中'
+    }
+  } else if (product.value?.status === 4) {
+    return {
       type: 'danger',
       icon: CircleClose,
       text: '已售出'
+    }
+  } else if (product.value?.status === 5) {
+    return {
+      type: 'info',
+      icon: CircleClose,
+      text: '已下架'
     }
   } else {
     return {
@@ -1309,6 +1374,125 @@ const getRatingPercentage = (rating) => {
   return Math.round((count / reviews.value.length) * 100)
 }
 
+// 预订相关方法
+const handleReserve = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    goToLogin()
+    return
+  }
+  
+  if (!product.value) {
+    ElMessage.error('商品信息不完整')
+    return
+  }
+  
+  if (product.value.userId === userStore.userInfo?.id) {
+    ElMessage.warning('不能预订自己的商品')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      '确定要预订此商品吗？预订有效期为24小时，请在有效期内联系卖家完成交易。',
+      '预订确认',
+      {
+        confirmButtonText: '确定预订',
+        cancelButtonText: '取消',
+        type: 'info'
+      }
+    )
+    
+    await reservationApi.reserveProduct(product.value.id)
+    ElMessage.success('预订成功！请在24小时内联系卖家完成交易')
+    loadProductDetail()
+  } catch (error) {
+    if (error !== 'cancel') {
+    ElMessage.error(error.response?.data?.message || '预订失败')
+    }
+  }
+}
+
+const handleCancelReservation = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      '确定要取消预订吗？',
+      '取消预订',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+    )
+    
+    await reservationApi.cancelReservation(product.value.id)
+    ElMessage.success('预订已取消')
+    loadProductDetail()
+  } catch (error) {
+    if (error !== 'cancel') {
+    ElMessage.error(error.response?.data?.message || '取消预订失败')
+    }
+  }
+}
+
+const handleConfirmTransaction = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      '确定要确认交易吗？确认后买家将收到通知，请等待买家完成交易。',
+      '确认交易',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'info'
+      }
+    )
+    
+    await reservationApi.confirmTransaction(product.value.id)
+    ElMessage.success('交易已确认，请等待买家完成交易')
+    loadProductDetail()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.response?.data?.message || '确认失败')
+    }
+  }
+}
+
+const handleCompleteTransaction = async () => {
+  if (!userStore.isLoggedIn) {
+    ElMessage.warning('请先登录')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      '确定要完成交易吗？完成后商品将标记为已售出。',
+      '完成交易',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'success'
+      }
+    )
+    
+    await reservationApi.completeTransaction(product.value.id)
+    ElMessage.success('交易已完成！感谢您的使用')
+    loadProductDetail()
+  } catch (error) {
+    if (error !== 'cancel') {
+      ElMessage.error(error.response?.data?.message || '完成交易失败')
+    }
+  }
+}
 
 
 // 生命周期

@@ -335,10 +335,10 @@
                 <div class="category-tag">{{ product.categoryName }}</div>
                 
                 <!-- 产品标题 -->
-                <div class="product-title">{{ product.name }}</div>
+                <div class="product-title" v-html="highlightKeyword(product.name)"></div>
                 
                 <!-- 产品描述 -->
-                <div class="description">{{ product.description }}</div>
+                <div class="description" v-html="highlightKeyword(product.description)"></div>
                 
                 <!-- 价格区域 -->
                 <div class="price-area">
@@ -836,6 +836,20 @@ const goToUserProfile = (userId) => {
 const formatDate = (dateString) => {
   const date = new Date(dateString)
   return date.toLocaleDateString()
+}
+
+// 搜索关键词高亮
+const highlightKeyword = (text) => {
+  if (!text || !searchForm.value.keyword.trim()) return text
+  
+  const keyword = searchForm.value.keyword.trim()
+  const regex = new RegExp(`(${escapeRegExp(keyword)})`, 'gi')
+  return text.replace(regex, '<span class="highlight">$1</span>')
+}
+
+// 转义正则表达式特殊字符
+const escapeRegExp = (string) => {
+  return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 // 监听URL参数变化
@@ -1893,6 +1907,15 @@ onMounted(async () => {
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 54px;
+}
+
+/* 搜索关键词高亮样式 */
+:deep(.highlight) {
+  background: linear-gradient(135deg, rgba(255, 122, 0, 0.2) 0%, rgba(255, 149, 51, 0.2) 100%);
+  color: #ff7a00;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-weight: 600;
 }
 
 /* 价格区域样式 */

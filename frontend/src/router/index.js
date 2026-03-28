@@ -20,6 +20,8 @@ import ActivityDetail from '../views/ActivityDetail.vue'
 import UserAgreement from '../views/UserAgreement.vue'
 import PrivacyPolicy from '../views/PrivacyPolicy.vue'
 import Cart from '../views/Cart.vue'
+import Statistics from '../views/Statistics.vue'
+import NotificationCenter from '../views/NotificationCenter.vue'
 
 const routes = [
   {
@@ -133,6 +135,18 @@ const routes = [
     path: '/cart',
     name: 'Cart',
     component: Cart
+  },
+  {
+    path: '/statistics',
+    name: 'Statistics',
+    component: Statistics,
+    meta: { requiresAuth: true, role: 'ADMIN' }
+  },
+  {
+    path: '/notifications',
+    name: 'NotificationCenter',
+    component: NotificationCenter,
+    meta: { requiresAuth: true }
   }
 ]
 

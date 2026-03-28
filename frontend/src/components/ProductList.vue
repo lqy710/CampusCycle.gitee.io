@@ -23,6 +23,10 @@
             :alt="product.name"
             @error="handleImageError"
           />
+          <!-- 状态标签 -->
+          <div class="status-tag" :class="getStatusClass(product.status)">
+            {{ getStatusText(product.status) }}
+          </div>
           <!-- 收藏按钮 -->
           <el-button
             class="favorite-button"
@@ -136,6 +140,30 @@ const toggleFavorite = async (productId) => {
   }
 }
 
+const getStatusClass = (status) => {
+  const statusMap = {
+    1: 'status-available',
+    2: 'status-reserved',
+    3: 'status-transacting',
+    4: 'status-sold',
+    5: 'status-offline'
+  }
+  return statusMap[status] || 'status-pending'
+}
+
+const getStatusText = (status) => {
+  const statusMap = {
+    0: '待审核',
+    1: '在售中',
+    2: '已预订',
+    3: '交易中',
+    4: '已售出',
+    5: '已下架',
+    '-1': '审核拒绝'
+  }
+  return statusMap[status] || '未知'
+}
+
 onMounted(() => {
   if (userStore.isLoggedIn) {
     favoriteStore.initFavorites()
@@ -243,6 +271,47 @@ watch(
 
 .favorite-button.active:hover {
   background-color: #f78989;
+}
+
+.status-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 5;
+}
+
+.status-available {
+  background-color: rgba(103, 194, 58, 0.9);
+  color: white;
+}
+
+.status-reserved {
+  background-color: rgba(230, 162, 60, 0.9);
+  color: white;
+}
+
+.status-transacting {
+  background-color: rgba(64, 158, 255, 0.9);
+  color: white;
+}
+
+.status-sold {
+  background-color: rgba(144, 147, 153, 0.9);
+  color: white;
+}
+
+.status-offline {
+  background-color: rgba(144, 147, 153, 0.9);
+  color: white;
+}
+
+.status-pending {
+  background-color: rgba(144, 147, 153, 0.9);
+  color: white;
 }
 
 .product-info {

@@ -77,4 +77,117 @@ public class RecommendationController {
         PageResult<ProductDTO> recommendations = recommendationService.getRecommendedForYou(pageable, user);
         return ResponseResult.success(recommendations);
     }
+    
+    // ==================== 新增推荐API端点 ====================
+    
+    /**
+     * 获取个性化推荐（综合推荐）
+     */
+    @GetMapping("/personalized")
+    public ResponseResult<List<ProductDTO>> getPersonalizedRecommendations(
+            @RequestParam(defaultValue = "10") int limit,
+            @AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseResult.error(401, "请先登录");
+        }
+        List<ProductDTO> recommendations = recommendationService.getPersonalizedRecommendations(user.getId(), limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 基于浏览历史的推荐
+     */
+    @GetMapping("/view-history")
+    public ResponseResult<List<ProductDTO>> getRecommendationsByViewHistory(
+            @RequestParam(defaultValue = "10") int limit,
+            @AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseResult.error(401, "请先登录");
+        }
+        List<ProductDTO> recommendations = recommendationService.getRecommendationsByViewHistory(user.getId(), limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 基于收藏历史的推荐
+     */
+    @GetMapping("/favorite-history")
+    public ResponseResult<List<ProductDTO>> getRecommendationsByFavoriteHistory(
+            @RequestParam(defaultValue = "10") int limit,
+            @AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseResult.error(401, "请先登录");
+        }
+        List<ProductDTO> recommendations = recommendationService.getRecommendationsByFavoriteHistory(user.getId(), limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 基于购买历史的推荐
+     */
+    @GetMapping("/purchase-history")
+    public ResponseResult<List<ProductDTO>> getRecommendationsByPurchaseHistory(
+            @RequestParam(defaultValue = "10") int limit,
+            @AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseResult.error(401, "请先登录");
+        }
+        List<ProductDTO> recommendations = recommendationService.getRecommendationsByPurchaseHistory(user.getId(), limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 获取热门商品推荐
+     */
+    @GetMapping("/hot")
+    public ResponseResult<List<ProductDTO>> getHotRecommendations(
+            @RequestParam(defaultValue = "10") int limit) {
+        List<ProductDTO> recommendations = recommendationService.getHotRecommendations(limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 获取新品推荐
+     */
+    @GetMapping("/new")
+    public ResponseResult<List<ProductDTO>> getNewArrivals(
+            @RequestParam(defaultValue = "10") int limit) {
+        List<ProductDTO> recommendations = recommendationService.getNewArrivals(limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 获取相似商品推荐
+     */
+    @GetMapping("/similar/{productId}")
+    public ResponseResult<List<ProductDTO>> getSimilarProducts(
+            @PathVariable Long productId,
+            @RequestParam(defaultValue = "10") int limit) {
+        List<ProductDTO> recommendations = recommendationService.getSimilarProducts(productId, limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 获取降价商品推荐
+     */
+    @GetMapping("/price-drop")
+    public ResponseResult<List<ProductDTO>> getPriceDropRecommendations(
+            @RequestParam(defaultValue = "10") int limit) {
+        List<ProductDTO> recommendations = recommendationService.getPriceDropRecommendations(limit);
+        return ResponseResult.success(recommendations);
+    }
+    
+    /**
+     * 获取协同过滤推荐
+     */
+    @GetMapping("/collaborative")
+    public ResponseResult<List<ProductDTO>> getCollaborativeFiltering(
+            @RequestParam(defaultValue = "10") int limit,
+            @AuthenticationPrincipal User user) {
+        if (user == null) {
+            return ResponseResult.error(401, "请先登录");
+        }
+        List<ProductDTO> recommendations = recommendationService.getUserCollaborativeFiltering(user.getId(), limit);
+        return ResponseResult.success(recommendations);
+    }
 }

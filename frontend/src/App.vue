@@ -60,7 +60,7 @@ const stopPolling = () => {
 
 // 判断是否为管理员页面
 const isAdminPage = computed(() => {
-  return router.currentRoute.value.path.startsWith('/admin')
+  return router.currentRoute.value.path.startsWith('/admin') || router.currentRoute.value.path === '/statistics'
 })
 
 // 方法

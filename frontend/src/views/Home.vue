@@ -53,27 +53,48 @@
       </div>
     </div>
 
-    <!-- 推荐轮播区域 -->
-    <div class="recommendation-section">
-      <h2 class="section-title">
-        <el-icon><Star /></el-icon>
-        为你推荐
-      </h2>
-      <div class="recommendation-carousel">
-        <el-carousel :interval="3000" height="280px" :show-arrow="true" v-model="currentSlide">
-          <el-carousel-item v-for="(slide, index) in totalSlides" :key="index">
-            <div class="carousel-grid">
-              <div v-for="(product, i) in getSlideProducts(index)" :key="`${index}-${i}`" class="carousel-item" @click="goToProductDetail(product.id)">
-                <h3 class="carousel-title">{{ product.name }}</h3>
-                <div class="carousel-image">
-                  <img :src="getProductImage(product)" :alt="product.name" />
-                </div>
-                <div class="carousel-price">{{ product.price }}</div>
-              </div>
-            </div>
-          </el-carousel-item>
-        </el-carousel>
-      </div>
+    <!-- 智能推荐区域 -->
+    <div class="smart-recommendation-section">
+      <!-- 热门商品推荐 -->
+      <RecommendationSection
+        title="热门推荐"
+        type="hot"
+        :limit="8"
+        :columns="4"
+        :show-refresh="true"
+        :show-more="true"
+        more-link="/search?sort=hot"
+      />
+      
+      <!-- 新品上架 -->
+      <RecommendationSection
+        title="新品上架"
+        type="new"
+        :limit="8"
+        :columns="4"
+        :show-refresh="true"
+        :show-more="true"
+        more-link="/search?sort=newest"
+      />
+      
+      <!-- 个性化推荐（登录用户可见） -->
+      <RecommendationSection
+        v-if="userStore.isLoggedIn"
+        title="猜你喜欢"
+        type="personalized"
+        :limit="8"
+        :columns="4"
+        :show-refresh="true"
+      />
+      
+      <!-- 降价商品 -->
+      <RecommendationSection
+        title="优惠降价"
+        type="price-drop"
+        :limit="4"
+        :columns="4"
+        :show-refresh="true"
+      />
     </div>
 
     <!-- 筛选工具栏 -->
@@ -150,7 +171,8 @@
         <div class="filter-item">
           <label class="filter-label">商品状态</label>
           <div class="filter-options">
-            <el-checkbox v-model="advancedFilters.status.available" @change="handleStatusChange">可交易</el-checkbox>
+            <el-checkbox v-model="advancedFilters.status.available" @change="handleStatusChange">在售中</el-checkbox>
+            <el-checkbox v-model="advancedFilters.status.reserved" @change="handleStatusChange">已预订</el-checkbox>
             <el-checkbox v-model="advancedFilters.status.sold" @change="handleStatusChange">已售出</el-checkbox>
           </div>
         </div>
@@ -315,6 +337,7 @@ import { Star, StarFilled, Box, ArrowUp, ArrowDown, Plus, Search, Calendar } fro
 import useProductStore from '../stores/product'
 import useUserStore from '../stores/user'
 import { useFavoriteStore } from '../stores/favorite'
+import RecommendationSection from '../components/RecommendationSection.vue'
 import axios from 'axios'
 
 const router = useRouter()
@@ -341,6 +364,7 @@ const currentActivitySlide = ref(0) // 活动轮播索引
 const advancedFilters = ref({
   status: {
     available: true,
+    reserved: false,
     sold: false
   },
   publishTime: 'all',
@@ -572,6 +596,7 @@ const resetAdvancedFilters = () => {
   advancedFilters.value = {
     status: {
       available: true,
+      reserved: false,
       sold: false
     },
     publishTime: 'all',
@@ -590,10 +615,13 @@ const loadProducts = async () => {
 
     const statusList = []
     if (advancedFilters.value.status.available) {
-      statusList.push(1)
+      statusList.push(1) // 在售中
+    }
+    if (advancedFilters.value.status.reserved) {
+      statusList.push(2) // 已预订
     }
     if (advancedFilters.value.status.sold) {
-      statusList.push(2)
+      statusList.push(4) // 已售出
     }
 
     if (activeTab.value === 'all') {
@@ -2216,6 +2244,11 @@ onMounted(async () => {
 .activity-item-status.status-ended {
   background: var(--color-error-transparent);
   color: var(--color-error);
+}
+
+/* 智能推荐区域样式 */
+.smart-recommendation-section {
+  margin-bottom: var(--spacing-3xl);
 }
 
 /* 推荐轮播区域样式 */

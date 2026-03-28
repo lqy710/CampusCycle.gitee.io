@@ -51,10 +51,30 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	// H2 内存数据库（测试环境）
+	testRuntimeOnly 'com.h2database:h2'
+	// Mockito 测试框架
+	testImplementation 'org.mockito:mockito-core:5.7.0'
+	testImplementation 'org.mockito:mockito-junit-jupiter:5.7.0'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+	jvmArgs = [
+		'--add-opens', 'java.base/java.lang=ALL-UNNAMED',
+		'--add-opens', 'java.base/java.util=ALL-UNNAMED',
+		'--add-opens', 'java.base/java.lang.reflect=ALL-UNNAMED'
+	]
+	testLogging {
+		events "passed", "skipped", "failed"
+		showExceptions true
+		exceptionFormat "full"
+		showCauses true
+		showStackTraces true
+	}
+	// 使用 fork 模式解决类加载问题
+	forkEvery = 1
+	maxParallelForks = 1
 }
 
 // 添加 JVM 参数来强制使用 UTF-8 编码

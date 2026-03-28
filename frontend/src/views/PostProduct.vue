@@ -50,7 +50,13 @@
                 <el-icon><Picture /></el-icon>
                 商品图片
               </h3>
-              <span class="image-count">{{ fileList.length }}/5</span>
+              <div class="header-actions">
+                <span class="image-count">{{ fileList.length }}/5</span>
+                <span class="drag-tip" v-if="fileList.length > 1">
+                  <el-icon><Rank /></el-icon>
+                  拖拽排序
+                </span>
+              </div>
             </div>
             
             <div class="upload-area">
@@ -61,14 +67,23 @@
                     v-for="(file, index) in fileList"
                     :key="file.uid || index"
                     class="image-item"
-                    :class="{ 'is-main': index === 0 }"
+                    :class="{ 'is-main': index === 0, 'dragging': draggedIndex === index }"
+                    draggable="true"
+                    @dragstart="handleDragStart(index)"
+                    @dragover="handleDragOver($event, index)"
+                    @dragend="handleDragEnd"
                   >
                     <img :src="file.url" :alt="'图片' + (index + 1)" />
                     <div class="image-mask">
                       <span v-if="index === 0" class="main-tag">主图</span>
-                      <button class="delete-btn" @click="handleDeleteImage(index)">
-                        <el-icon><Delete /></el-icon>
-                      </button>
+                      <div class="image-actions">
+                        <button v-if="index !== 0" class="sort-btn" @click="moveToFirst(index)" title="设为主图">
+                          <el-icon><Top /></el-icon>
+                        </button>
+                        <button class="delete-btn" @click="handleDeleteImage(index)">
+                          <el-icon><Delete /></el-icon>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </transition-group>
@@ -372,6 +387,10 @@
                   <el-icon><RefreshRight /></el-icon>
                   重置
                 </el-button>
+                <el-button size="large" @click="handleSaveDraftClick" :disabled="isPublishing">
+                  <el-icon><Document /></el-icon>
+                  保存草稿
+                </el-button>
               </div>
               <el-button
                 type="primary"
@@ -412,7 +431,10 @@ import {
   Promotion,
   View,
   CircleCheck,
-  MoreFilled
+  MoreFilled,
+  Rank,
+  Top,
+  Document
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import axios from 'axios'
@@ -576,6 +598,100 @@ const handleFileSelect = (event) => {
 
 const handleDeleteImage = (index) => {
   fileList.value.splice(index, 1)
+  saveDraft()
+}
+
+// 图片拖拽排序相关
+const draggedIndex = ref(null)
+
+const handleDragStart = (index) => {
+  draggedIndex.value = index
+}
+
+const handleDragOver = (e, index) => {
+  e.preventDefault()
+  if (draggedIndex.value === null || draggedIndex.value === index) return
+  
+  const items = [...fileList.value]
+  const draggedItem = items[draggedIndex.value]
+  items.splice(draggedIndex.value, 1)
+  items.splice(index, 0, draggedItem)
+  fileList.value = items
+  draggedIndex.value = index
+}
+
+const handleDragEnd = () => {
+  draggedIndex.value = null
+  saveDraft()
+}
+
+// 草稿保存功能
+const DRAFT_KEY = 'product_publish_draft'
+
+const saveDraft = () => {
+  const draft = {
+    title: productForm.title,
+    categoryId: productForm.categoryId,
+    customCategoryName: productForm.customCategoryName,
+    price: productForm.price,
+    originalPrice: productForm.originalPrice,
+    description: productForm.description,
+    newDegree: productForm.newDegree,
+    campusId: productForm.campusId,
+    images: fileList.value.map(f => ({
+      uid: f.uid,
+      name: f.name,
+      url: f.url
+    })),
+    updatedAt: new Date().toISOString()
+  }
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft))
+}
+
+const loadDraft = () => {
+  const draftStr = localStorage.getItem(DRAFT_KEY)
+  if (!draftStr) return false
+  
+  try {
+    const draft = JSON.parse(draftStr)
+    productForm.title = draft.title || ''
+    productForm.categoryId = draft.categoryId || ''
+    productForm.customCategoryName = draft.customCategoryName || ''
+    productForm.price = draft.price || null
+    productForm.originalPrice = draft.originalPrice || null
+    productForm.description = draft.description || ''
+    productForm.newDegree = draft.newDegree || ''
+    productForm.campusId = draft.campusId || null
+    
+    if (draft.images && draft.images.length > 0) {
+      fileList.value = draft.images.map(img => ({
+        uid: img.uid || Date.now() + Math.random(),
+        name: img.name || '',
+        url: img.url,
+        raw: null
+      }))
+    }
+    
+    return true
+  } catch (e) {
+    console.error('加载草稿失败:', e)
+    return false
+  }
+}
+
+const clearDraft = () => {
+  localStorage.removeItem(DRAFT_KEY)
+}
+
+// 将图片移到第一位（设为主图）
+const moveToFirst = (index) => {
+  if (index === 0) return
+  const items = [...fileList.value]
+  const item = items.splice(index, 1)[0]
+  items.unshift(item)
+  fileList.value = items
+  saveDraft()
+  ElMessage.success('已设为主图')
 }
 
 const selectCategory = (categoryId) => {
@@ -598,6 +714,13 @@ const resetForm = () => {
     productFormRef.value.resetFields()
   }
   fileList.value = []
+  clearDraft()
+  ElMessage.success('表单已重置')
+}
+
+const handleSaveDraftClick = () => {
+  saveDraft()
+  ElMessage.success('草稿已保存')
 }
 
 const submitForm = async () => {
@@ -664,6 +787,9 @@ const submitForm = async () => {
 
     isPublishing.value = false
     publishSuccess.value = true
+
+    // 清除草稿
+    clearDraft()
 
     // 进度条动画
     let progress = 0
@@ -820,6 +946,12 @@ onMounted(async () => {
   }
 
   await loadCategories()
+  
+  // 加载草稿
+  const hasDraft = loadDraft()
+  if (hasDraft) {
+    ElMessage.info('已恢复上次未完成的发布内容')
+  }
 })
 </script>
 
@@ -1092,6 +1224,24 @@ onMounted(async () => {
   font-weight: 500;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.drag-tip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.drag-tip .el-icon {
+  font-size: 14px;
+}
+
 .image-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -1138,6 +1288,36 @@ onMounted(async () => {
 
 .image-item:hover .image-mask {
   opacity: 1;
+}
+
+.image-item.dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+.image-actions {
+  display: flex;
+  gap: 8px;
+  align-self: flex-end;
+}
+
+.sort-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.9);
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.sort-btn:hover {
+  background: #3b82f6;
+  transform: scale(1.1);
 }
 
 .main-tag {

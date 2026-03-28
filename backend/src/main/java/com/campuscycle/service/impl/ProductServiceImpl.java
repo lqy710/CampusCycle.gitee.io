@@ -71,21 +71,26 @@ public class ProductServiceImpl implements ProductService {
     public PageResult<ProductDTO> getProductsByStatus(Pageable pageable, Double minPrice, Double maxPrice, List<Integer> statusList) {
         Page<Product> products;
         
-        // 根据需求，高级筛选不要有未审核，默认只返回可交易(1)和已售出(2)的商品
+        // 状态：0-待审核 1-在售中 2-已预订 3-交易中 4-已售出 5-已下架 -1-审核拒绝
         List<Integer> actualStatusList = new ArrayList<>();
         
         // 处理状态列表
         if (statusList == null || statusList.isEmpty()) {
-            // 默认返回可交易和已售出的商品
+            // 默认返回在售中的商品
             actualStatusList.add(1);
-            actualStatusList.add(2);
         } else {
-            // 只包含可交易(1)和已售出(2)的商品
+            // 允许的状态值：1-在售中 2-已预订 3-交易中 4-已售出
             if (statusList.contains(1)) {
                 actualStatusList.add(1);
             }
             if (statusList.contains(2)) {
                 actualStatusList.add(2);
+            }
+            if (statusList.contains(3)) {
+                actualStatusList.add(3);
+            }
+            if (statusList.contains(4)) {
+                actualStatusList.add(4);
             }
         }
         
@@ -127,21 +132,26 @@ public class ProductServiceImpl implements ProductService {
     public PageResult<ProductDTO> getProductsByCategoryId(Long categoryId, Pageable pageable, Double minPrice, Double maxPrice, List<Integer> statusList) {
         Page<Product> products;
         
-        // 根据需求，高级筛选不要有未审核，默认只返回可交易(1)和已售出(2)的商品
+        // 状态：0-待审核 1-在售中 2-已预订 3-交易中 4-已售出 5-已下架 -1-审核拒绝
         List<Integer> actualStatusList = new ArrayList<>();
         
         // 处理状态列表
         if (statusList == null || statusList.isEmpty()) {
-            // 默认返回可交易和已售出的商品
+            // 默认返回在售中的商品
             actualStatusList.add(1);
-            actualStatusList.add(2);
         } else {
-            // 只包含可交易(1)和已售出(2)的商品
+            // 允许的状态值：1-在售中 2-已预订 3-交易中 4-已售出
             if (statusList.contains(1)) {
                 actualStatusList.add(1);
             }
             if (statusList.contains(2)) {
                 actualStatusList.add(2);
+            }
+            if (statusList.contains(3)) {
+                actualStatusList.add(3);
+            }
+            if (statusList.contains(4)) {
+                actualStatusList.add(4);
             }
         }
         
@@ -694,6 +704,25 @@ public class ProductServiceImpl implements ProductService {
         
         // 设置浏览量
         productDTO.setViewCount(product.getViewCount() != null ? product.getViewCount() : 0);
+        
+        // 设置预订相关信息
+        productDTO.setReservedBy(product.getReservedBy());
+        productDTO.setReservedAt(product.getReservedAt());
+        productDTO.setReservedUntil(product.getReservedUntil());
+        productDTO.setSoldTo(product.getSoldTo());
+        productDTO.setSoldAt(product.getSoldAt());
+        
+        // 如果有预订用户，获取预订用户名
+        if (product.getReservedBy() != null) {
+            try {
+                User reservedUser = userRepository.findById(product.getReservedBy()).orElse(null);
+                if (reservedUser != null) {
+                    productDTO.setReservedByUsername(reservedUser.getUsername());
+                }
+            } catch (Exception e) {
+                // 忽略异常
+            }
+        }
         
         // 处理多张图片
         List<String> imageList = new ArrayList<>();

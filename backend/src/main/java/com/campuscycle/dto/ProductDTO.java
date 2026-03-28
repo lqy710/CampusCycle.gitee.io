@@ -71,6 +71,36 @@ public class ProductDTO {
     private Integer status;
     
     /**
+     * 预订用户ID
+     */
+    private Long reservedBy;
+    
+    /**
+     * 预订时间
+     */
+    private Date reservedAt;
+    
+    /**
+     * 预订过期时间
+     */
+    private Date reservedUntil;
+    
+    /**
+     * 预订用户名
+     */
+    private String reservedByUsername;
+    
+    /**
+     * 售给用户ID
+     */
+    private Long soldTo;
+    
+    /**
+     * 售出时间
+     */
+    private Date soldAt;
+    
+    /**
      * 新旧程度
      */
     private String newDegree;

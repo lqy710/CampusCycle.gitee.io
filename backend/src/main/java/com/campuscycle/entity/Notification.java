@@ -28,6 +28,12 @@ public class Notification {
     @Column(name = "related_id")
     private Long relatedId;
 
+    /**
+     * 关联类型：product/transaction/activity
+     */
+    @Column(name = "related_type", length = 20)
+    private String relatedType;
+
     @Column(name = "is_read", nullable = false)
     private Boolean isRead;
 

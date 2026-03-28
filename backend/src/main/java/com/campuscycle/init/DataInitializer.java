@@ -211,6 +211,11 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void initializeSearchHistory() {
+        if (searchHistoryRepository.count() > 0) {
+            logger.info("Search history already exists, skipping initialization");
+            return;
+        }
+
         List<User> users = userRepository.findAll();
         if (users.isEmpty()) {
             return;
@@ -232,9 +237,15 @@ public class DataInitializer implements CommandLineRunner {
             history3.setKeyword("教材");
             searchHistoryRepository.save(history3);
         }
+        logger.info("Search history data initialization completed");
     }
 
     private void initializeMessages() {
+        if (messageRepository.count() > 0) {
+            logger.info("Messages already exist, skipping initialization");
+            return;
+        }
+
         List<User> users = userRepository.findAll();
         if (users.size() < 2) {
             return;
@@ -270,6 +281,7 @@ public class DataInitializer implements CommandLineRunner {
         message4.setContent("500块，可以小刀");
         message4.setIsRead(1);
         messageRepository.save(message4);
+        logger.info("Message data initialization completed");
     }
 
 }

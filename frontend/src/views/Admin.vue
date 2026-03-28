@@ -2872,6 +2872,13 @@
           </div>
         </div>
 
+        <!-- 数据统计页面 -->
+        <div v-if="activeMenu === 'statistics'" class="statistics-page">
+          <div class="statistics-iframe-container">
+            <iframe src="/statistics" class="statistics-iframe"></iframe>
+          </div>
+        </div>
+
         <div v-if="activeMenu === 'transactions'" class="transactions-page">
           <div class="page-header">
             <h2>交易管理</h2>
@@ -5021,6 +5028,12 @@ const menuItems = ref([
     badge: null
   },
 
+  {
+    index: 'statistics',
+    label: '数据统计',
+    icon: 'DataAnalysis',
+    badge: null
+  },
   {
     index: 'settings',
     label: '系统设置',
@@ -17726,5 +17739,25 @@ body.dark-theme {
   .todo-item {
     min-width: 100%;
   }
+}
+
+/* ==================== 数据统计页面样式 ==================== */
+
+.statistics-page {
+  padding: 0;
+  background-color: #f5f7fa;
+  min-height: calc(100vh - 120px);
+}
+
+.statistics-iframe-container {
+  width: 100%;
+  height: calc(100vh - 120px);
+  overflow: hidden;
+}
+
+.statistics-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
 }
 </style>

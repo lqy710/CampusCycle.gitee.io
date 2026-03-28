@@ -68,10 +68,43 @@ public class Product {
     private User user;
     
     /**
-     * 状态：0-待审核 1-审核通过 -1-拒绝
+     * 状态：0-待审核 1-在售中 2-已预订 3-交易中 4-已售出 5-已下架 -1-审核拒绝
      */
     @Column(name = "status", nullable = false)
     private Integer status;
+    
+    /**
+     * 预订用户ID
+     */
+    @Column(name = "reserved_by")
+    private Long reservedBy;
+    
+    /**
+     * 预订时间
+     */
+    @Column(name = "reserved_at")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date reservedAt;
+    
+    /**
+     * 预订过期时间
+     */
+    @Column(name = "reserved_until")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date reservedUntil;
+    
+    /**
+     * 售给用户ID
+     */
+    @Column(name = "sold_to")
+    private Long soldTo;
+    
+    /**
+     * 售出时间
+     */
+    @Column(name = "sold_at")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date soldAt;
     
     /**
      * 新旧程度：全新/九成新/八成新/七成新/六成新/五成新及以下

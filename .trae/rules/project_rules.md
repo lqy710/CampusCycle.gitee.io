@@ -53,7 +53,7 @@ CampusCycle/
 cd backend
 ./gradlew build          # 构建项目
 ./gradlew test           # 运行测试
-./gradlew bootRun        # 启动服务 (端口 8080)
+./gradlew bootRun        # 启动服务 (端口 8083)
 ```
 
 ### 前端
@@ -62,6 +62,32 @@ cd frontend
 npm install              # 安装依赖
 npm run dev              # 启动开发服务器
 npm run build            # 构建生产版本
+```
+
+## 后端启动状态判断
+
+**重要：Gradle 的 bootRun 任务进度条（如 80%）不代表应用启动状态！**
+
+Gradle 的 `bootRun` 是长期运行任务，进度条会一直停留在某个百分比，这是正常现象。
+
+### 正确判断后端是否启动成功的方法：
+1. **查看日志输出** - 出现以下日志表示启动成功：
+   - `Started CampusCycleApplication in X.XXX seconds`
+   - `Tomcat started on port(s): 8083`
+   - `User credit data initialization completed`
+   - `Category data initialization completed`
+
+2. **检查端口** - 访问 `http://localhost:8083` 能正常响应
+
+3. **不要等待 Gradle 进度条到 100%** - 它永远不会到 100%，因为应用会持续运行
+
+### 启动时的正常日志流程：
+```
+1. Spring Boot banner
+2. Tomcat initialized with port(s): 8083
+3. Hibernate/JPA 初始化
+4. DataInitializer 执行数据初始化
+5. Started CampusCycleApplication in X.XXX seconds  ← 启动成功标志
 ```
 
 ## 代码规范

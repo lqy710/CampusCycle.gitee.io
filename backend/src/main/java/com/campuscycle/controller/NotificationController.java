@@ -44,9 +44,15 @@ public class NotificationController {
      */
     @GetMapping("/unread-count")
     public ResponseResult<?> getUnreadNotificationCount(
+            @RequestParam(required = false) String type,
             @AuthenticationPrincipal User user) {
         try {
-            long count = notificationService.getUnreadNotificationCount(user.getId());
+            long count;
+            if (type != null) {
+                count = notificationService.getUnreadNotificationCount(user.getId(), type);
+            } else {
+                count = notificationService.getUnreadNotificationCount(user.getId());
+            }
             java.util.Map<String, Object> resultData = new java.util.HashMap<>();
             resultData.put("count", count);
             return ResponseResult.success(resultData);
@@ -116,6 +122,21 @@ public class NotificationController {
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseResult.error(500, "删除通知失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 删除所有已读通知
+     */
+    @DeleteMapping("/read")
+    public ResponseResult<?> deleteReadNotifications(
+            @AuthenticationPrincipal User user) {
+        try {
+            notificationService.deleteReadNotifications(user.getId());
+            return ResponseResult.success("删除已读通知成功");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseResult.error(500, "删除已读通知失败：" + e.getMessage());
         }
     }
 }

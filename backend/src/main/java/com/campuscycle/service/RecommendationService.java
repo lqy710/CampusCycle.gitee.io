@@ -36,4 +36,73 @@ public interface RecommendationService {
      * @return 推荐商品分页列表
      */
     PageResult<ProductDTO> getRecommendedForYou(Pageable pageable, User user);
+    
+    /**
+     * 获取个性化推荐（综合推荐）
+     * @param userId 用户ID
+     * @param limit 数量限制
+     * @return 推荐商品列表
+     */
+    List<ProductDTO> getPersonalizedRecommendations(Long userId, int limit);
+    
+    /**
+     * 基于浏览历史的推荐
+     * @param userId 用户ID
+     * @param limit 数量限制
+     * @return 推荐商品列表
+     */
+    List<ProductDTO> getRecommendationsByViewHistory(Long userId, int limit);
+    
+    /**
+     * 基于收藏历史的推荐
+     * @param userId 用户ID
+     * @param limit 数量限制
+     * @return 推荐商品列表
+     */
+    List<ProductDTO> getRecommendationsByFavoriteHistory(Long userId, int limit);
+    
+    /**
+     * 基于购买历史的推荐
+     * @param userId 用户ID
+     * @param limit 数量限制
+     * @return 推荐商品列表
+     */
+    List<ProductDTO> getRecommendationsByPurchaseHistory(Long userId, int limit);
+    
+    /**
+     * 获取热门商品推荐
+     * @param limit 数量限制
+     * @return 热门商品列表
+     */
+    List<ProductDTO> getHotRecommendations(int limit);
+    
+    /**
+     * 获取新品推荐
+     * @param limit 数量限制
+     * @return 新品列表
+     */
+    List<ProductDTO> getNewArrivals(int limit);
+    
+    /**
+     * 获取相似商品推荐
+     * @param productId 商品ID
+     * @param limit 数量限制
+     * @return 相似商品列表
+     */
+    List<ProductDTO> getSimilarProducts(Long productId, int limit);
+    
+    /**
+     * 获取降价商品推荐
+     * @param limit 数量限制
+     * @return 降价商品列表
+     */
+    List<ProductDTO> getPriceDropRecommendations(int limit);
+    
+    /**
+     * 协同过滤推荐（用户协同过滤）
+     * @param userId 用户ID
+     * @param limit 数量限制
+     * @return 推荐商品列表
+     */
+    List<ProductDTO> getUserCollaborativeFiltering(Long userId, int limit);
 }
