@@ -67,9 +67,6 @@ public class DataInitializer implements CommandLineRunner {
 
         // 初始化消息数据
         initializeMessages();
-
-        // 不初始化产品数据，避免生成测试数据
-        // initializeProducts();
     }
 
     private void initializeCategories() {

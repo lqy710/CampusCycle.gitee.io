@@ -139,11 +139,6 @@ public class UserServiceImpl implements UserService {
      */
     @Override
     public UserDTO register(RegisterRequestDTO registerRequest) {
-        // 验证验证码（开发环境暂时注释）
-        // if (!verifyCode(registerRequest.getEmail(), registerRequest.getCode())) {
-        //     throw new BusinessException("验证码错误");
-        // }
-        
         // 检查用户名是否已存在
         if (userRepository.existsByUsername(registerRequest.getUsername())) {
             throw new BusinessException("用户名已存在");

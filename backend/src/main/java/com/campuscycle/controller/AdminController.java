@@ -60,7 +60,6 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/api/admin")
-// @PreAuthorize("hasRole('ADMIN')") // 暂时注释掉权限检查，测试API是否正常工作
 public class AdminController {
 
     @Autowired
