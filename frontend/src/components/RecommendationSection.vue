@@ -238,16 +238,20 @@ const loadRecommendations = async () => {
     const params = { limit: props.limit }
     const response = await axios.get(apiEndpoint.value, { params })
     
-    if (response && response.data) {
-      if (Array.isArray(response.data)) {
-        products.value = response.data
-      } else if (response.data.list) {
-        products.value = response.data.list
-      } else if (response.data.data) {
-        if (Array.isArray(response.data.data)) {
-          products.value = response.data.data
-        } else if (response.data.data.list) {
-          products.value = response.data.data.list
+    // 由于axios拦截器已经解包了数据，response直接就是数据
+    if (response) {
+      if (Array.isArray(response)) {
+        // 热门、新品、降价等返回List的API
+        products.value = response
+      } else if (response.list) {
+        // 分页数据格式
+        products.value = response.list
+      } else if (response.data) {
+        // 兼容其他格式
+        if (Array.isArray(response.data)) {
+          products.value = response.data
+        } else if (response.data.list) {
+          products.value = response.data.list
         }
       }
     }

@@ -53,48 +53,37 @@
       </div>
     </div>
 
-    <!-- 智能推荐区域 -->
-    <div class="smart-recommendation-section">
-      <!-- 热门商品推荐 -->
-      <RecommendationSection
-        title="热门推荐"
-        type="hot"
-        :limit="8"
-        :columns="4"
-        :show-refresh="true"
-        :show-more="true"
-        more-link="/search?sort=hot"
-      />
-      
-      <!-- 新品上架 -->
-      <RecommendationSection
-        title="新品上架"
-        type="new"
-        :limit="8"
-        :columns="4"
-        :show-refresh="true"
-        :show-more="true"
-        more-link="/search?sort=newest"
-      />
-      
-      <!-- 个性化推荐（登录用户可见） -->
-      <RecommendationSection
-        v-if="userStore.isLoggedIn"
-        title="猜你喜欢"
-        type="personalized"
-        :limit="8"
-        :columns="4"
-        :show-refresh="true"
-      />
-      
-      <!-- 降价商品 -->
-      <RecommendationSection
-        title="优惠降价"
-        type="price-drop"
-        :limit="4"
-        :columns="4"
-        :show-refresh="true"
-      />
+    <!-- 热门推荐区域 -->
+    <div class="recommendation-section">
+      <h2 class="section-title">
+        <el-icon><Star /></el-icon>
+        热门推荐
+      </h2>
+      <div class="recommendation-carousel-wrapper">
+        <div v-if="hotProducts.length === 0" class="no-product">
+          <el-empty description="暂无热门商品" :image-size="80" />
+        </div>
+        <el-carousel v-else :interval="3000" height="280px" :show-arrow="true" v-model="currentHotSlide">
+          <el-carousel-item v-for="(slide, index) in totalHotSlides" :key="index">
+            <div class="recommendation-grid">
+              <div 
+                v-for="(product, i) in getHotSlideItems(index)" 
+                :key="`${index}-${i}`" 
+                class="recommendation-item"
+                @click="goToProductDetail(product.id)"
+              >
+                <h3 class="recommendation-item-title">{{ product.name }}</h3>
+                <div class="recommendation-item-image">
+                  <img :src="getProductImage(product) || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2ZmZiIvPjx0ZXh0IHg9IjIwMCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmNGY0ZjQiPk5vIEltYWdlPC90ZXh0Pjwvc3ZnPg=='" :alt="product.name" />
+                </div>
+                <div class="recommendation-item-meta">
+                  <span class="recommendation-item-price">¥{{ product.price }}</span>
+                </div>
+              </div>
+            </div>
+          </el-carousel-item>
+        </el-carousel>
+      </div>
     </div>
 
     <!-- 筛选工具栏 -->
@@ -337,7 +326,6 @@ import { Star, StarFilled, Box, ArrowUp, ArrowDown, Plus, Search, Calendar } fro
 import useProductStore from '../stores/product'
 import useUserStore from '../stores/user'
 import { useFavoriteStore } from '../stores/favorite'
-import RecommendationSection from '../components/RecommendationSection.vue'
 import axios from 'axios'
 
 const router = useRouter()
@@ -350,7 +338,7 @@ const searchKeyword = ref('')
 const activeTab = ref('all')
 const loading = ref(false)
 const products = ref([])
-const recommendedProducts = ref([]) // 推荐商品
+const hotProducts = ref([]) // 热门商品
 const recommendedActivities = ref([]) // 推荐活动
 const categories = ref([])
 const currentPage = ref(1)
@@ -359,7 +347,7 @@ const total = ref(0)
 const sortBy = ref('default')
 const priceRange = ref({ min: '', max: '' })
 const showAdvancedFilter = ref(false)
-const currentSlide = ref(0) // 当前轮播索引
+const currentHotSlide = ref(0) // 热门推荐轮播索引
 const currentActivitySlide = ref(0) // 活动轮播索引
 const advancedFilters = ref({
   status: {
@@ -372,9 +360,9 @@ const advancedFilters = ref({
   pricePreset: 'all'
 })
 
-// 计算轮播总页数
-const totalSlides = computed(() => {
-  return recommendedProducts.value.length
+// 计算热门推荐轮播总页数（和活动一样）
+const totalHotSlides = computed(() => {
+  return hotProducts.value.length
 })
 
 // 计算活动轮播总页数
@@ -382,11 +370,12 @@ const totalActivitySlides = computed(() => {
   return recommendedActivities.value.length
 })
 
-// 获取指定幻灯片的商品
-const getSlideProducts = (slideIndex) => {
-  const products = recommendedProducts.value
-  const result = []
+// 获取指定热门推荐幻灯片的商品（每页3个，和活动一样）
+const getHotSlideItems = (slideIndex) => {
+  const products = hotProducts.value
+  if (products.length === 0) return []
   
+  const result = []
   for (let i = 0; i < 3; i++) {
     const index = (slideIndex + i) % products.length
     result.push(products[index])
@@ -729,18 +718,23 @@ const formatDate = (dateString) => {
   return date.toLocaleDateString()
 }
 
-// 加载推荐商品
-const loadRecommendedProducts = async () => {
+// 加载热门商品
+const loadHotProducts = async () => {
   try {
-    const result = await axios.get('/recommend/home?page=1&size=5')
+    const result = await axios.get('/recommend/hot?limit=12')
     // 由于axios拦截器已经处理了响应，直接使用result
-    recommendedProducts.value = result.list || []
-  } catch (error) {
-    console.error('加载推荐商品失败:', error)
-    // 失败时使用热门商品作为兜底
-    if (products.value.length > 0) {
-      recommendedProducts.value = products.value.slice(0, 5)
+    if (Array.isArray(result)) {
+      hotProducts.value = result
+    } else if (result && Array.isArray(result.data)) {
+      hotProducts.value = result.data
+    } else if (result && result.list) {
+      hotProducts.value = result.list
+    } else {
+      hotProducts.value = []
     }
+  } catch (error) {
+    console.error('加载热门商品失败:', error)
+    hotProducts.value = []
   }
 }
 
@@ -768,8 +762,8 @@ onMounted(async () => {
     ElMessage.error('获取产品列表失败')
   }
   
-  // 加载推荐商品
-  await loadRecommendedProducts()
+  // 加载热门商品
+  await loadHotProducts()
   
   // 加载推荐活动
   await loadRecommendedActivities()
@@ -2137,6 +2131,23 @@ onMounted(async () => {
   animation: fadeInUp 0.8s ease-out forwards;
 }
 
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: var(--spacing-2xl);
+  text-align: center;
+  justify-content: center;
+}
+
+.section-title .el-icon {
+  color: var(--color-primary);
+  font-size: 20px;
+}
+
 .activity-carousel-wrapper {
   background: rgba(255, 255, 255, 0.95);
   border-radius: var(--border-radius-xl);
@@ -2246,35 +2257,13 @@ onMounted(async () => {
   color: var(--color-error);
 }
 
-/* 智能推荐区域样式 */
-.smart-recommendation-section {
-  margin-bottom: var(--spacing-3xl);
-}
-
-/* 推荐轮播区域样式 */
+/* 热门推荐区域样式 - 和校园活动完全一样 */
 .recommendation-section {
   margin-bottom: var(--spacing-3xl);
   animation: fadeInUp 0.8s ease-out forwards;
 }
 
-.section-title {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  font-size: 24px;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin-bottom: var(--spacing-2xl);
-  text-align: center;
-  justify-content: center;
-}
-
-.section-title .el-icon {
-  color: var(--color-primary);
-  font-size: 20px;
-}
-
-.recommendation-carousel {
+.recommendation-carousel-wrapper {
   background: rgba(255, 255, 255, 0.95);
   border-radius: var(--border-radius-xl);
   padding: var(--spacing-xl);
@@ -2283,7 +2272,14 @@ onMounted(async () => {
   border: 1px solid var(--color-dark-600);
 }
 
-.carousel-grid {
+.no-product {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+
+.recommendation-grid {
   display: flex;
   justify-content: space-around;
   align-items: center;
@@ -2291,7 +2287,7 @@ onMounted(async () => {
   padding: 0;
 }
 
-.carousel-item {
+.recommendation-item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2306,13 +2302,13 @@ onMounted(async () => {
   box-sizing: border-box;
 }
 
-.carousel-item:hover {
+.recommendation-item:hover {
   background: var(--color-dark-800);
   transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
 
-.carousel-image {
+.recommendation-item-image {
   width: 100%;
   max-width: 120px;
   height: 100px;
@@ -2323,18 +2319,18 @@ onMounted(async () => {
   position: relative;
 }
 
-.carousel-image img {
+.recommendation-item-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform var(--transition-normal);
 }
 
-.carousel-item:hover .carousel-image img {
+.recommendation-item:hover .recommendation-item-image img {
   transform: scale(1.1);
 }
 
-.carousel-title {
+.recommendation-item-title {
   font-size: 14px;
   font-weight: 600;
   color: var(--color-text-primary);
@@ -2345,63 +2341,22 @@ onMounted(async () => {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  width: 100%;
-  max-width: 140px;
 }
 
-.carousel-price {
-  font-size: 24px;
-  font-weight: 800;
-  color: #ff6b00;
-  margin-top: var(--spacing-xs);
+.recommendation-item-meta {
   display: flex;
-  align-items: baseline;
-  gap: 2px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  background: rgba(255, 255, 255, 0.9);
-  padding: 4px 12px;
-  border-radius: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
 }
 
-.carousel-price::before {
-  content: '¥';
-  font-size: 18px;
-}
-
-/* 轮播卡片样式 */
-:deep(.el-carousel__item) {
-  background: transparent;
-}
-
-:deep(.el-carousel__container) {
-  padding: 0;
-}
-
-:deep(.el-carousel__indicators--plain) {
-  margin-top: 10px;
-}
-
-:deep(.el-carousel__item--active) {
-  z-index: 10;
-}
-
-:deep(.el-carousel__indicators--card) {
-  bottom: 10px;
-}
-
-:deep(.el-carousel__button) {
-  background: var(--color-primary);
-  opacity: 0.5;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-}
-
-:deep(.el-carousel__button--active) {
-  opacity: 1;
-  width: 20px;
-  border-radius: 4px;
+.recommendation-item-price {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--color-primary-transparent);
+  color: var(--color-primary);
 }
 
 /* 响应式设计 */
@@ -2410,37 +2365,24 @@ onMounted(async () => {
     margin-bottom: var(--spacing-2xl);
   }
   
-  .section-title {
-    font-size: 20px;
-    margin-bottom: var(--spacing-xl);
-  }
-  
-  .recommendation-carousel {
+  .recommendation-carousel-wrapper {
     padding: var(--spacing-lg);
   }
   
-  .carousel-item {
+  .recommendation-item {
     flex-direction: column;
     text-align: center;
     gap: var(--spacing-md);
   }
   
-  .carousel-image {
+  .recommendation-item-image {
     width: 100%;
     max-width: 150px;
     margin: 0 auto;
   }
   
-  .carousel-info {
-    align-items: center;
-  }
-  
-  .carousel-title {
+  .recommendation-item-title {
     font-size: 14px;
-  }
-  
-  .carousel-price {
-    font-size: 18px;
   }
 }
 </style>
