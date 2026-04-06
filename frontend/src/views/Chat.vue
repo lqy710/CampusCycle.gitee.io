@@ -419,11 +419,17 @@ const sendMessage = async () => {
             }
           } catch (error) {
             console.error('调用AI回复失败:', error)
-            // 如果AI调用失败，显示默认回复
-            const defaultMessage = '抱歉，我现在无法回答您的问题。请稍后再试或联系管理员。'
+            // 处理API请求限制错误
+            let errorMessage = '抱歉，我现在无法回答您的问题。请稍后再试或联系管理员。'
+            if (error.response && error.response.data && error.response.data.message) {
+              const message = error.response.data.message
+              if (message.includes('Too many requests') || message.includes('rate limit') || message.includes('1113')) {
+                errorMessage = '抱歉，当前咨询人数较多，系统暂时无法处理您的请求。请稍后再试，或直接查看平台帮助中心获取常见问题解答。'
+              }
+            }
             messages.value.push({
               role: 'assistant',
-              content: defaultMessage
+              content: errorMessage
             })
             
             // 调用后端API保存聊天记录
@@ -438,7 +444,7 @@ const sendMessage = async () => {
 
               await axios.post('/chat/save-history', {
                 userMessage: userMessage,
-                assistantMessage: defaultMessage,
+                assistantMessage: errorMessage,
                 history: history
               })
             } catch (saveError) {
@@ -482,35 +488,41 @@ const sendMessage = async () => {
             // 即使保存失败，也不影响用户体验
           }
         } catch (error) {
-          console.error('调用AI回复失败:', error)
-          // 如果AI调用失败，显示默认回复
-          const defaultMessage = '抱歉，我现在无法回答您的问题。请稍后再试或联系管理员。'
-          messages.value.push({
-            role: 'assistant',
-            content: defaultMessage
-          })
-          
-          // 调用后端API保存聊天记录
-          try {
-            const history = messages.value
-              .filter(msg => msg.role !== 'system')
-              .map(msg => ({
-                role: msg.role,
-                content: msg.content,
-                products: msg.products || []
-              }))
-              .slice(-10)
-
-            await axios.post('/chat/save-history', {
-              userMessage: userMessage,
-              assistantMessage: defaultMessage,
-              history: history
+            console.error('调用AI回复失败:', error)
+            // 处理API请求限制错误
+            let errorMessage = '抱歉，我现在无法回答您的问题。请稍后再试或联系管理员。'
+            if (error.response && error.response.data && error.response.data.message) {
+              const message = error.response.data.message
+              if (message.includes('Too many requests') || message.includes('rate limit') || message.includes('1113')) {
+                errorMessage = '抱歉，当前咨询人数较多，系统暂时无法处理您的请求。请稍后再试，或直接查看平台帮助中心获取常见问题解答。'
+              }
+            }
+            messages.value.push({
+              role: 'assistant',
+              content: errorMessage
             })
-          } catch (saveError) {
-            console.error('保存聊天记录失败:', saveError)
-            // 即使保存失败，也不影响用户体验
+            
+            // 调用后端API保存聊天记录
+            try {
+              const history = messages.value
+                .filter(msg => msg.role !== 'system')
+                .map(msg => ({
+                  role: msg.role,
+                  content: msg.content,
+                  products: msg.products || []
+                }))
+                .slice(-10)
+
+              await axios.post('/chat/save-history', {
+                userMessage: userMessage,
+                assistantMessage: errorMessage,
+                history: history
+              })
+            } catch (saveError) {
+              console.error('保存聊天记录失败:', saveError)
+              // 即使保存失败，也不影响用户体验
+            }
           }
-        }
       }
     } else {
       console.log('不是商品问题，调用AI回复')
@@ -548,11 +560,17 @@ const sendMessage = async () => {
         }
       } catch (error) {
         console.error('调用AI回复失败:', error)
-        // 如果AI调用失败，显示默认回复
-        const defaultMessage = '抱歉，我现在无法回答您的问题。请稍后再试或联系管理员。'
+        // 处理API请求限制错误
+        let errorMessage = '抱歉，我现在无法回答您的问题。请稍后再试或联系管理员。'
+        if (error.response && error.response.data && error.response.data.message) {
+          const message = error.response.data.message
+          if (message.includes('Too many requests') || message.includes('rate limit') || message.includes('1113')) {
+            errorMessage = '抱歉，当前咨询人数较多，系统暂时无法处理您的请求。请稍后再试，或直接查看平台帮助中心获取常见问题解答。'
+          }
+        }
         messages.value.push({
           role: 'assistant',
-          content: defaultMessage
+          content: errorMessage
         })
         
         // 调用后端API保存聊天记录
@@ -567,7 +585,7 @@ const sendMessage = async () => {
 
           await axios.post('/chat/save-history', {
             userMessage: userMessage,
-            assistantMessage: defaultMessage,
+            assistantMessage: errorMessage,
             history: history
           })
         } catch (saveError) {

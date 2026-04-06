@@ -418,7 +418,8 @@ public class UserServiceImpl implements UserService {
         String filename = UUID.randomUUID().toString() + extension;
 
         // 定义上传路径
-        Path uploadDir = Paths.get("uploads/avatars");
+        String uploadPath = System.getProperty("user.dir") + "/uploads/avatars";
+        Path uploadDir = Paths.get(uploadPath);
         if (!Files.exists(uploadDir)) {
             Files.createDirectories(uploadDir);
         }

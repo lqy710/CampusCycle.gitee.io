@@ -17,8 +17,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
                 .resourceChain(true);
         
         // 配置用户头像等上传文件的访问路径
+        String uploadPath = System.getProperty("user.dir") + "/uploads/";
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:d:/项目/CampusCycle/backend/uploads/")
+                .addResourceLocations("file:" + uploadPath)
                 .addResourceLocations("file:src/main/resources/static/uploads/")
                 .addResourceLocations("classpath:/static/uploads/")
                 .addResourceLocations("classpath:/static/upload/")
