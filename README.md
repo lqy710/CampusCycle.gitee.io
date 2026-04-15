@@ -1,6 +1,6 @@
 # CampusCycle - 校园闲置物品交易平台
 
-!\[CampusCycle Logo]\(https\://via.placeholder.com/300x100?text=CampusCycle null)
+!\[CampusCycle Logo]\(<https://via.placeholder.com/300x100?text=CampusCycle> null)
 
 一个专为大学生设计的闲置物品交易平台，致力于打造安全、便捷、高效的校园二手交易生态系统，促进资源循环利用。
 
@@ -49,7 +49,7 @@ CampusCycle 是一款基于前后端分离架构开发的校园闲置物品交�
 - **AI智能客服**：24小时在线智能客服，支持多场景问答
 - **虚拟试穿**：商品虚拟试穿功能、试穿历史记录
 
-#### 🎯 最新优化功能（2024）
+#### 🎯 最新优化功能（2026）
 
 - **📊 数据可视化大屏**：实时数据统计、交易趋势分析、用户活跃度分析、商品热度排行、校园交易地图
 - **🔄 商品状态流转优化**：商品预订功能（24小时有效期）、自动释放过期预订、完整的状态流转（在售→已预订→交易中→已售出）
@@ -263,11 +263,13 @@ npm run dev
 ### 小程序部署
 
 #### H5 部署
+
 1. 运行 `npm run build:h5`
 2. 将 `dist/build/h5` 目录部署到Web服务器
 3. 配置反向代理指向后端API
 
 #### 微信小程序部署
+
 1. **配置 appid**
    - 编辑 `uni-app/src/manifest.json` 文件
    - 在 `mp-weixin` 配置中设置你的微信小程序 appid：

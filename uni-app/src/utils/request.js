@@ -1,4 +1,5 @@
-const BASE_URL = 'http://localhost:8083/api'
+// 从环境变量读取API地址，默认使用localhost
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8083/api'
 
 const request = (options) => {
   return new Promise((resolve, reject) => {

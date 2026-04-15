@@ -395,6 +395,20 @@ public class UserServiceImpl implements UserService {
         UserDTO userDTO = new UserDTO();
         BeanUtils.copyProperties(user, userDTO);
         
+        // 检查头像文件是否存在，如果不存在则使用默认头像
+        if (user.getAvatar() != null && !user.getAvatar().isEmpty()) {
+            String avatarPath = user.getAvatar();
+            String fullPath = System.getProperty("user.dir") + "/src/main/resources/static" + avatarPath;
+            Path avatarFile = Paths.get(fullPath);
+            if (!Files.exists(avatarFile)) {
+                // 头像文件不存在，使用默认头像
+                userDTO.setAvatar("/uploads/avatars/default-avatar.svg");
+            }
+        } else {
+            // 没有头像，使用默认头像
+            userDTO.setAvatar("/uploads/avatars/default-avatar.svg");
+        }
+        
         // 获取商品数量
         long productCount = productRepository.countByUserId(user.getId());
         userDTO.setProductCount(productCount);
