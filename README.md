@@ -1,7 +1,5 @@
 # CampusCycle - 校园闲置物品交易平台
 
-!\[CampusCycle Logo]\(<https://via.placeholder.com/300x100?text=CampusCycle> null)
-
 一个专为大学生设计的闲置物品交易平台，致力于打造安全、便捷、高效的校园二手交易生态系统，促进资源循环利用。
 
 ## 📖 项目简介
@@ -184,7 +182,7 @@ cd CampusCycle
      spring.datasource.username=root
      spring.datasource.password=your_password  # 替换为你的MySQL密码
      spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-
+     
      # JPA配置（用于自动创建表结构）
      spring.jpa.hibernate.ddl-auto=update
      spring.jpa.show-sql=true
