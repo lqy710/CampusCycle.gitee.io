@@ -3,8 +3,9 @@ import { ref, computed, onMounted, watch, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import useUserStore from './stores/user'
 import { useMessageStore } from './stores/message'
+import { useNotificationStore } from './stores/notification'
 import useProductStore from './stores/product'
-import { House, Search, ShoppingBag, User, Message, SwitchButton, ChatDotRound, Menu, Close, Calendar, ShoppingCart } from '@element-plus/icons-vue'
+import { House, Search, ShoppingBag, User, Message, Bell, SwitchButton, ChatDotRound, Menu, Close, Calendar, ShoppingCart } from '@element-plus/icons-vue'
 import { ElMessage, ElAutocomplete } from 'element-plus'
 
 const router = useRouter()
@@ -15,6 +16,7 @@ const productStore = useProductStore()
 const isLoggedIn = computed(() => userStore.isLoggedIn)
 const userInfo = computed(() => userStore.userInfo)
 const messageStore = useMessageStore()
+const notificationStore = useNotificationStore()
 let pollTimer = null
 const headerRef = ref(null)
 const showMobileMenu = ref(false)
@@ -31,23 +33,27 @@ const handleScroll = () => {
   isScrolled.value = window.scrollY > 50
 }
 
-// 获取未读消息数量
-const fetchUnreadMessageCount = async () => {
+// 获取未读消息和通知数量
+const fetchUnreadCounts = async () => {
   if (isLoggedIn.value) {
-    await messageStore.fetchUnreadCount()
+    await Promise.all([
+      messageStore.fetchUnreadCount(),
+      notificationStore.fetchUnreadCount()
+    ])
   } else {
     messageStore.unreadMessageCount = 0
+    notificationStore.unreadNotificationCount = 0
   }
 }
 
-// 定时轮询获取未读消息数量
+// 定时轮询获取未读消息和通知数量
 const startPolling = () => {
   // 清除现有定时器
   if (pollTimer) {
     clearInterval(pollTimer)
   }
-  // 每30秒获取一次未读消息数量
-  pollTimer = setInterval(fetchUnreadMessageCount, 30000)
+  // 每30秒获取一次未读消息和通知数量
+  pollTimer = setInterval(fetchUnreadCounts, 30000)
 }
 
 // 停止轮询
@@ -79,8 +85,8 @@ const handleLogout = async () => {
 onMounted(async () => {
   // 检查用户是否已登录
   await userStore.initUserInfo()
-  // 获取未读消息数量
-  fetchUnreadMessageCount()
+  // 获取未读消息和通知数量
+  fetchUnreadCounts()
   // 开始定时轮询
   startPolling()
   // 添加滚动事件监听
@@ -99,25 +105,27 @@ onBeforeUnmount(() => {
 // 监听登录状态变化
 watch(isLoggedIn, (newValue) => {
   if (newValue) {
-    // 登录后获取未读消息数量
-    fetchUnreadMessageCount()
+    // 登录后获取未读消息和通知数量
+    fetchUnreadCounts()
     // 开始定时轮询
     startPolling()
   } else {
-    // 登出后重置未读消息数量
+    // 登出后重置未读消息和通知数量
     messageStore.unreadMessageCount = 0
+    notificationStore.unreadNotificationCount = 0
     // 停止轮询
     stopPolling()
   }
 })
 
-// 监听路由变化，当进入或离开消息页面时更新未读消息数量
+// 监听路由变化，当进入或离开消息页面或通知页面时更新未读数量
 watch(
   () => router.currentRoute.value.path,
   (newPath, oldPath) => {
-    if (newPath === '/messages' || oldPath === '/messages') {
-      // 进入或离开消息页面时重新获取未读消息数量
-      fetchUnreadMessageCount()
+    if (newPath === '/messages' || oldPath === '/messages' || 
+        newPath === '/notifications' || oldPath === '/notifications') {
+      // 进入或离开消息页面或通知页面时重新获取未读数量
+      fetchUnreadCounts()
     }
   }
 )
@@ -196,6 +204,16 @@ watch(
                   <el-icon aria-hidden="true"><Message /></el-icon>
                   <div v-if="messageStore.unreadMessageCount > 0" class="notification-badge" id="notification-count" aria-live="polite">
                     {{ messageStore.unreadMessageCount }}
+                  </div>
+                </div>
+              </el-tooltip>
+              
+              <!-- 通知中心 -->
+              <el-tooltip content="通知" placement="bottom" effect="light">
+                <div class="notification-icon" @click="$router.push('/notifications')" role="button" tabindex="0" aria-label="通知中心" :aria-describedby="notificationStore.unreadNotificationCount > 0 ? 'notification-count' : undefined" @keypress.enter="$router.push('/notifications')" @keypress.space="$router.push('/notifications')">
+                  <el-icon aria-hidden="true"><Bell /></el-icon>
+                  <div v-if="notificationStore.unreadNotificationCount > 0" class="notification-badge" id="notification-count" aria-live="polite">
+                    {{ notificationStore.unreadNotificationCount }}
                   </div>
                 </div>
               </el-tooltip>

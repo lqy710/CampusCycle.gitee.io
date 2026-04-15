@@ -252,11 +252,17 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException("用户不存在"));
         
-        // 更新用户信息
-        BeanUtils.copyProperties(userDTO, user, "id", "username", "password", "createdAt", "updatedAt");
+        if (userDTO.getEmail() != null) {
+            user.setEmail(userDTO.getEmail());
+        }
+        if (userDTO.getPhone() != null) {
+            user.setPhone(userDTO.getPhone());
+        }
+        if (userDTO.getAvatar() != null) {
+            user.setAvatar(userDTO.getAvatar());
+        }
         user.setUpdatedAt(new Date());
         
-        // 保存更新后的用户
         User updatedUser = userRepository.save(user);
         
         return convertToDTO(updatedUser);
@@ -418,7 +424,7 @@ public class UserServiceImpl implements UserService {
         String filename = UUID.randomUUID().toString() + extension;
 
         // 定义上传路径
-        String uploadPath = System.getProperty("user.dir") + "/uploads/avatars";
+        String uploadPath = System.getProperty("user.dir") + "/src/main/resources/static/uploads/avatars";
         Path uploadDir = Paths.get(uploadPath);
         if (!Files.exists(uploadDir)) {
             Files.createDirectories(uploadDir);

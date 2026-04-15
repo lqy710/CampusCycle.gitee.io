@@ -9,22 +9,21 @@ public class WebMvcConfig implements WebMvcConfigurer {
     
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // 配置静态资源访问路径，支持classpath和文件系统两种方式
-        registry.addResourceHandler("/upload/**")
-                .addResourceLocations("classpath:/static/upload/")
-                .addResourceLocations("file:src/main/resources/static/upload/")
-                .setCachePeriod(3600)
-                .resourceChain(true);
+        // 商品图片上传目录，与ProductController中的上传路径保持一致
+        String uploadDir = System.getProperty("user.dir") + "/src/main/resources/static/upload/";
         
-        // 配置用户头像等上传文件的访问路径
-        String uploadPath = System.getProperty("user.dir") + "/uploads/";
-        registry.addResourceHandler("/uploads/**")
-                .addResourceLocations("file:" + uploadPath)
-                .addResourceLocations("file:src/main/resources/static/uploads/")
-                .addResourceLocations("classpath:/static/uploads/")
+        registry.addResourceHandler("/upload/**")
+                .addResourceLocations("file:" + uploadDir)
                 .addResourceLocations("classpath:/static/upload/")
-                .addResourceLocations("file:src/main/resources/static/upload/")
-                .setCachePeriod(3600)
-                .resourceChain(true);
+                .setCachePeriod(3600);
+        
+        // 用户头像等上传文件的访问路径
+        String uploadsDir = System.getProperty("user.dir") + "/src/main/resources/static/uploads/";
+        
+        registry.addResourceHandler("/uploads/**")
+                .addResourceLocations("file:" + uploadsDir)
+                .addResourceLocations("classpath:/static/upload/")
+                .addResourceLocations("classpath:/static/uploads/")
+                .setCachePeriod(3600);
     }
 }

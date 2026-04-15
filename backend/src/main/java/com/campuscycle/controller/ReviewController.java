@@ -127,8 +127,12 @@ public class ReviewController {
      */
     @GetMapping("/product/{productId}")
     public ResponseResult<List<ReviewDTO>> getReviewsByProduct(@PathVariable Long productId) {
-        List<ReviewDTO> reviews = reviewService.getReviewsByProduct(productId);
-        return ResponseResult.success(reviews);
+        try {
+            List<ReviewDTO> reviews = reviewService.getReviewsByProduct(productId);
+            return ResponseResult.success(reviews);
+        } catch (Exception e) {
+            return ResponseResult.error(500, "获取商品评价失败: " + e.getMessage());
+        }
     }
     
     /**
@@ -181,6 +185,29 @@ public class ReviewController {
             return ResponseResult.success(null);
         }
         return ResponseResult.success(review);
+    }
+    
+    /**
+     * 根据查询参数获取评价列表（支持productId和userId）
+     */
+    @GetMapping
+    public ResponseResult<List<ReviewDTO>> getReviews(
+            @RequestParam(required = false) Long productId,
+            @RequestParam(required = false) Long userId) {
+        try {
+            if (productId != null) {
+                List<ReviewDTO> reviews = reviewService.getReviewsByProduct(productId);
+                return ResponseResult.success(reviews);
+            } else if (userId != null) {
+                List<ReviewDTO> reviews = reviewService.getReviewsByReviewee(userId);
+                return ResponseResult.success(reviews);
+            } else {
+                List<ReviewDTO> reviews = reviewService.getAllReviews();
+                return ResponseResult.success(reviews);
+            }
+        } catch (Exception e) {
+            return ResponseResult.error(500, "获取评价列表失败: " + e.getMessage());
+        }
     }
     
     /**

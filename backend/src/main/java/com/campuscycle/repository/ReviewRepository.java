@@ -5,6 +5,7 @@ import com.campuscycle.entity.Transaction;
 import com.campuscycle.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -61,7 +62,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
      * @param productId 商品ID
      * @return 评价列表
      */
-    List<Review> findByTransactionProductIdOrderByCreatedAtDesc(Long productId);
+    @Query("SELECT r FROM Review r JOIN FETCH r.transaction t JOIN FETCH t.product p JOIN FETCH r.reviewer JOIN FETCH r.reviewee WHERE t.product.id = :productId ORDER BY r.createdAt DESC")
+    List<Review> findByTransactionProductIdOrderByCreatedAtDesc(@Param("productId") Long productId);
     
     /**
      * 获取所有评价列表，按创建时间倒序

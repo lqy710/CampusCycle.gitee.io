@@ -84,6 +84,16 @@
             <span class="nav-icon"><Box /></span>
             {{ isCurrentUser ? '我的商品' : '商品' }}
           </a>
+          <!-- 只有当前用户可以查看我的预定 -->
+          <a 
+            v-if="isCurrentUser"
+            class="nav-item" 
+            :class="{ active: activeTab === 'my-reservations' }" 
+            @click="activeTab = 'my-reservations'"
+          >
+            <span class="nav-icon"><Clock /></span>
+            我的预定
+          </a>
           <!-- 只有当前用户可以查看交易记录 -->
           <a 
             v-if="isCurrentUser"
@@ -219,27 +229,48 @@
                       class="status-badge"
                       :class="getStatusClass(product.status)"
                     >
-                      {{ product.status === 1 ? '可交易' : product.status === 0 ? '待审核' : '已售出' }}
+                      {{ getProductStatusText(product.status) }}
                     </span>
                   </div>
                   
                   <div class="product-price">¥{{ product.price || 0 }}</div>
                   
                   <div class="product-actions" v-if="isCurrentUser">
+                    <!-- 已预订状态：卖家可以确认交易 -->
                     <button 
-                      class="action-btn edit"
-                      @click="editProduct(product.id)"
-                      title="编辑商品"
+                      v-if="product.status === 2"
+                      class="action-btn confirm"
+                      @click="handleConfirmReservation(product.id)"
+                      title="确认交易"
                     >
-                      <el-icon><Edit /></el-icon>编辑
+                      <el-icon><Check /></el-icon>确认交易
                     </button>
+                    <!-- 交易中状态：卖家可以完成交易 -->
                     <button 
-                      class="action-btn delete"
-                      @click="deleteProduct(product.id)"
-                      title="删除商品"
+                      v-if="product.status === 3"
+                      class="action-btn complete"
+                      @click="handleCompleteReservation(product.id)"
+                      title="完成交易"
                     >
-                      <el-icon><Delete /></el-icon>删除
+                      <el-icon><Check /></el-icon>完成交易
                     </button>
+                    <!-- 可交易状态：编辑和删除 -->
+                    <template v-if="product.status === 1">
+                      <button 
+                        class="action-btn edit"
+                        @click="editProduct(product.id)"
+                        title="编辑商品"
+                      >
+                        <el-icon><Edit /></el-icon>编辑
+                      </button>
+                      <button 
+                        class="action-btn delete"
+                        @click="deleteProduct(product.id)"
+                        title="删除商品"
+                      >
+                        <el-icon><Delete /></el-icon>删除
+                      </button>
+                    </template>
                   </div>
                 </div>
                 
@@ -259,6 +290,78 @@
                       <el-icon><Plus /></el-icon>发布新商品
                     </el-button>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 我的预定 -->
+          <div v-else-if="activeTab === 'my-reservations'" class="tab-panel">
+            <div class="reservations-list" v-loading="reservationsLoading">
+              <div 
+                v-for="reservation in myReservations" 
+                :key="reservation.id"
+                class="reservation-card"
+                @click="$router.push(`/product/${reservation.product.id}`)"
+              >
+                <div class="reservation-product">
+                  <el-image
+                    :src="reservation.product.images?.[0] || ''"
+                    fit="cover"
+                    class="product-image"
+                  >
+                    <template #error>
+                      <div class="no-image-placeholder"></div>
+                    </template>
+                  </el-image>
+                  <div class="product-info">
+                    <div class="product-title">{{ reservation.product.title }}</div>
+                    <div class="product-price">¥{{ reservation.product.price }}</div>
+                    <div class="reservation-time">预定时间: {{ formatDate(reservation.createdAt) }}</div>
+                  </div>
+                </div>
+                <div class="reservation-status">
+                  <span 
+                    class="status-badge"
+                    :class="getReservationStatusClass(reservation.status)"
+                  >
+                    {{ getReservationStatusText(reservation.status) }}
+                  </span>
+                </div>
+                <div class="reservation-actions">
+                  <!-- 待确认状态：买家可以取消预定 -->
+                  <button 
+                    v-if="reservation.status === 0"
+                    class="action-btn cancel"
+                    @click.stop="handleCancelReservation(reservation.product.id)"
+                  >
+                    取消预定
+                  </button>
+                  <!-- 交易中状态：买家可以完成交易 -->
+                  <button 
+                    v-if="reservation.status === 1"
+                    class="action-btn complete"
+                    @click.stop="handleCompleteReservation(reservation.product.id)"
+                  >
+                    完成交易
+                  </button>
+                </div>
+              </div>
+              
+              <!-- 空状态 -->
+              <div v-if="myReservations.length === 0 && !reservationsLoading" class="empty-state">
+                <div class="empty-content">
+                  <div class="empty-icon">📋</div>
+                  <div class="empty-title">暂无预定</div>
+                  <div class="empty-desc">您还没有预定任何商品，去逛逛看吧！</div>
+                  <el-button 
+                    type="primary" 
+                    @click="$router.push('/')"
+                    class="primary-btn"
+                    style="margin-top: 16px;"
+                  >
+                    去逛逛
+                  </el-button>
                 </div>
               </div>
             </div>
@@ -663,7 +766,7 @@ import { useFavoriteStore } from '../stores/favorite'
 import * as userApi from '../api/user'  // 导入用户API
 import * as reviewApi from '../api/reviews'  // 导入评价API
 import * as transactionApi from '../api/transactions'  // 导入交易API
-import { Camera, User, ChatDotRound, Phone, Calendar, Plus, Edit, Delete, Box, ShoppingCart, Star, StarFilled, Setting, InfoFilled, Document, DocumentChecked, Location } from '@element-plus/icons-vue'
+import { Camera, User, ChatDotRound, Phone, Calendar, Plus, Edit, Delete, Box, ShoppingCart, Star, StarFilled, Setting, InfoFilled, Document, DocumentChecked, Location, Clock, Check } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox, ElRate } from 'element-plus'
 import CreditManagement from '../components/CreditManagement.vue'
 
@@ -695,8 +798,14 @@ const productFilter = ref('all')
 const productStatusFilters = ref([
   { label: '全部商品', value: 'all' },
   { label: '可交易', value: 'available' },
+  { label: '已预订', value: 'reserved' },
+  { label: '交易中', value: 'trading' },
   { label: '已售出', value: 'sold' }
 ])
+
+// 我的预定相关
+const myReservations = ref([])
+const reservationsLoading = ref(false)
 
 // 交易相关
 const transactions = ref([])
@@ -778,11 +887,13 @@ const filteredProducts = computed(() => {
   if (productFilter.value === 'all') {
     return products.value
   }
-  return products.value.filter(product => 
-    productFilter.value === 'available' 
-      ? product.status === 1 
-      : product.status === 2
-  )
+  const statusMap = {
+    'available': 1,
+    'reserved': 2,
+    'trading': 3,
+    'sold': 4
+  }
+  return products.value.filter(product => product.status === statusMap[productFilter.value])
 })
 
 const filteredTransactions = computed(() => {
@@ -800,6 +911,7 @@ const filteredTransactions = computed(() => {
 const tabTitle = computed(() => {
   const titles = {
     'my-products': isCurrentUser.value ? '我的商品' : '商品',
+    'my-reservations': '我的预定',
     'my-transactions': '我的交易',
     'my-favorites': '我的收藏',
     'my-activities': '我的活动',
@@ -809,6 +921,110 @@ const tabTitle = computed(() => {
   }
   return titles[activeTab.value] || '个人中心'
 })
+
+// 预定状态相关方法
+const getReservationStatusClass = (status) => {
+  switch (status) {
+    case 0: return 'status-pending' // 待确认
+    case 1: return 'status-trading' // 交易中
+    case 2: return 'status-completed' // 已完成
+    case 3: return 'status-cancelled' // 已取消
+    default: return ''
+  }
+}
+
+const getReservationStatusText = (status) => {
+  const statusMap = {
+    0: '待确认',
+    1: '交易中',
+    2: '已完成',
+    3: '已取消'
+  }
+  return statusMap[status] || '未知状态'
+}
+
+// 加载我的预定列表
+const loadMyReservations = async () => {
+  if (!isCurrentUser.value) return
+  
+  reservationsLoading.value = true
+  try {
+    const response = await axios.get('/reservations/my')
+    myReservations.value = response || []
+  } catch (error) {
+    console.error('加载预定列表失败:', error)
+    ElMessage.error('加载预定列表失败')
+  } finally {
+    reservationsLoading.value = false
+  }
+}
+
+// 卖家确认交易
+const handleConfirmReservation = async (productId) => {
+  try {
+    await ElMessageBox.confirm('确认要与买家进行交易吗？确认后商品将进入交易中状态。', '确认交易', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'info'
+    })
+    
+    await axios.post(`/reservations/${productId}/confirm`)
+    ElMessage.success('已确认交易，商品进入交易中状态')
+    
+    // 刷新商品列表
+    await loadUserProducts()
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('确认交易失败:', error)
+      ElMessage.error(error.response?.data?.message || '确认交易失败')
+    }
+  }
+}
+
+// 完成交易
+const handleCompleteReservation = async (productId) => {
+  try {
+    await ElMessageBox.confirm('确认要完成交易吗？完成后商品将标记为已售出。', '完成交易', {
+      confirmButtonText: '确认',
+      cancelButtonText: '取消',
+      type: 'info'
+    })
+    
+    await axios.post(`/reservations/${productId}/complete`)
+    ElMessage.success('交易已完成')
+    
+    // 刷新商品列表和预定列表
+    await loadUserProducts()
+    await loadMyReservations()
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('完成交易失败:', error)
+      ElMessage.error(error.response?.data?.message || '完成交易失败')
+    }
+  }
+}
+
+// 买家取消预定
+const handleCancelReservation = async (productId) => {
+  try {
+    await ElMessageBox.confirm('确定要取消预定吗？', '取消预定', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+    
+    await axios.delete(`/reservations/product/${productId}`)
+    ElMessage.success('已取消预定')
+    
+    // 刷新预定列表
+    await loadMyReservations()
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('取消预定失败:', error)
+      ElMessage.error(error.response?.data?.message || '取消预定失败')
+    }
+  }
+}
 
 // 方法
 // 检查关注状态
@@ -826,8 +1042,8 @@ const checkFollowStatus = async () => {
   }
   
   try {
-    // 移除重复的/api/前缀
-    const response = await axios.get(`/follows/check/${userInfo.value.id}`)
+    // 调用后端API检查关注状态
+    const response = await axios.get(`/api/follows/check/${userInfo.value.id}`)
     // 由于axios拦截器已经处理了响应，直接使用response
     isFollowing.value = response || false
   } catch (error) {
@@ -861,13 +1077,13 @@ const toggleFollow = async () => {
     }
     
     if (isFollowing.value) {
-      // 取消关注（移除重复的/api/前缀）
-      await axios.post(`/follows/unfollow/${followedId}`)
+      // 取消关注
+      await axios.post(`/api/follows/unfollow/${followedId}`)
       isFollowing.value = false
       ElMessage.success('已取消关注')
     } else {
-      // 关注（移除重复的/api/前缀）
-      await axios.post(`/follows/follow/${followedId}`)
+      // 关注
+      await axios.post(`/api/follows/follow/${followedId}`)
       isFollowing.value = true
       ElMessage.success('关注成功')
     }
@@ -1206,11 +1422,27 @@ const getStatusText = (status) => {
 // 获取商品状态类名
 const getStatusClass = (status) => {
   switch (status) {
-    case 1: return 'status-available' // 可交易
     case 0: return 'status-pending' // 待审核
-    case 2: return 'status-sold' // 已售出
+    case 1: return 'status-available' // 可交易
+    case 2: return 'status-reserved' // 已预订
+    case 3: return 'status-trading' // 交易中
+    case 4: return 'status-sold' // 已售出
+    case 5: return 'status-offline' // 已下架
     default: return ''
   }
+}
+
+// 获取商品状态文本
+const getProductStatusText = (status) => {
+  const statusMap = {
+    0: '待审核',
+    1: '可交易',
+    2: '已预订',
+    3: '交易中',
+    4: '已售出',
+    5: '已下架'
+  }
+  return statusMap[status] || '未知状态'
 }
 
 // 获取订单状态类名
@@ -1400,17 +1632,18 @@ watch(
         loadUserReviews(),
         loadCreditInfo()
       ])
-      // 只有当前用户才加载交易记录、信用记录、收藏和活动
+      // 只有当前用户才加载交易记录、信用记录、收藏、活动和预定
       if (isCurrentUser.value) {
         await Promise.all([
           loadTransactions(),
           loadCreditRecords(),
           loadUserFavorites(),
-          loadUserActivities()
+          loadUserActivities(),
+          loadMyReservations()
         ])
       }
       // 如果是查看其他用户，确保当前标签页是商品页
-      if (!isCurrentUser.value && activeTab.value === 'my-transactions') {
+      if (!isCurrentUser.value && (activeTab.value === 'my-transactions' || activeTab.value === 'my-reservations')) {
         activeTab.value = 'my-products'
       }
     }
@@ -1437,17 +1670,18 @@ watch(
         loadUserReviews(),
         loadCreditInfo()
       ])
-      // 只有当前用户才加载交易记录、信用记录、收藏和活动
+      // 只有当前用户才加载交易记录、信用记录、收藏、活动和预定
       if (isCurrentUser.value) {
         await Promise.all([
           loadTransactions(),
           loadCreditRecords(),
           loadUserFavorites(),
-          loadUserActivities()
+          loadUserActivities(),
+          loadMyReservations()
         ])
       }
         // 如果是查看其他用户，确保当前标签页是商品页
-        if (!isCurrentUser.value && activeTab.value === 'my-transactions') {
+        if (!isCurrentUser.value && (activeTab.value === 'my-transactions' || activeTab.value === 'my-reservations')) {
           activeTab.value = 'my-products'
         }
       }
@@ -1466,16 +1700,17 @@ onMounted(async () => {
       loadUserReviews(),
       loadCreditInfo()
     ])
-    // 只有当前用户才加载交易记录、信用记录和收藏
+    // 只有当前用户才加载交易记录、信用记录、收藏和预定
     if (isCurrentUser.value) {
       await Promise.all([
         loadTransactions(),
         loadCreditRecords(),
-        loadUserFavorites()
+        loadUserFavorites(),
+        loadMyReservations()
       ])
     }
     // 如果是查看其他用户，确保当前标签页是商品页
-    if (!isCurrentUser.value && activeTab.value === 'my-transactions') {
+    if (!isCurrentUser.value && (activeTab.value === 'my-transactions' || activeTab.value === 'my-reservations')) {
       activeTab.value = 'my-products'
     }
   }
@@ -2429,6 +2664,36 @@ html {
   border: 1px solid rgba(255, 122, 0, 0.3);
 }
 
+.status-reserved {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.2) 100%);
+  color: #3B82F6;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.status-trading {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(139, 92, 246, 0.2) 100%);
+  color: #8B5CF6;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.status-offline {
+  background: linear-gradient(135deg, rgba(107, 114, 128, 0.1) 0%, rgba(107, 114, 128, 0.2) 100%);
+  color: #6B7280;
+  border: 1px solid rgba(107, 114, 128, 0.3);
+}
+
+.status-completed {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.2) 100%);
+  color: #10B981;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-cancelled {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.2) 100%);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
 .product-row:hover .status-badge {
   transform: scale(1.05);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
@@ -2485,6 +2750,116 @@ html {
   background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
   color: var(--color-text-inverse);
   border-color: #EF4444;
+}
+
+.action-btn.confirm {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(59, 130, 246, 0.2) 100%);
+  color: #3B82F6;
+  border-color: rgba(59, 130, 246, 0.3);
+}
+
+.action-btn.confirm:hover {
+  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+  color: var(--color-text-inverse);
+  border-color: #3B82F6;
+}
+
+.action-btn.complete {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.2) 100%);
+  color: #10B981;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.action-btn.complete:hover {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+  color: var(--color-text-inverse);
+  border-color: #10B981;
+}
+
+.action-btn.cancel {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.2) 100%);
+  color: #EF4444;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.action-btn.cancel:hover {
+  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+  color: var(--color-text-inverse);
+  border-color: #EF4444;
+}
+
+/* 预定列表 */
+.reservations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 预定卡片 */
+.reservation-card {
+  background: white;
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--color-dark-600);
+  transition: all var(--transition-normal);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  cursor: pointer;
+}
+
+.reservation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-primary);
+}
+
+.reservation-product {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+}
+
+.reservation-product .product-image {
+  width: 80px;
+  height: 80px;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+}
+
+.reservation-product .product-info {
+  flex: 1;
+}
+
+.reservation-product .product-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 8px;
+}
+
+.reservation-product .product-price {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 4px;
+}
+
+.reservation-product .reservation-time {
+  font-size: 13px;
+  color: var(--color-text-tertiary);
+}
+
+.reservation-status {
+  flex-shrink: 0;
+}
+
+.reservation-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 12px;
 }
 
 /* 订单列表 */

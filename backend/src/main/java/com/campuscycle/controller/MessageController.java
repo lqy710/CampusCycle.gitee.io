@@ -2,6 +2,7 @@ package com.campuscycle.controller;
 
 import com.campuscycle.common.ResponseResult;
 import com.campuscycle.dto.MessageDTO;
+import com.campuscycle.dto.SendMessageRequest;
 import com.campuscycle.entity.User;
 import com.campuscycle.service.MessageService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,10 +26,9 @@ public class MessageController {
      */
     @PostMapping
     public ResponseResult<MessageDTO> sendMessage(
-            @RequestParam Long receiverId,
-            @RequestParam String content,
+            @RequestBody SendMessageRequest request,
             @AuthenticationPrincipal User user) {
-        MessageDTO message = messageService.sendMessage(user, receiverId, content);
+        MessageDTO message = messageService.sendMessage(user, request.getReceiverId(), request.getContent());
         return ResponseResult.success(message);
     }
     

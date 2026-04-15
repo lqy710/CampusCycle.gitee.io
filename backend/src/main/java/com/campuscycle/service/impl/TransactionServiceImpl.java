@@ -64,8 +64,7 @@ public class TransactionServiceImpl implements TransactionService {
             throw new BusinessException("不能购买自己的商品");
         }
         
-        // 检查库存
-        if (product.getStock() == null || product.getStock() <= 0) {
+        if (product.getStock() != null && product.getStock() <= 0) {
             throw new BusinessException("商品库存不足");
         }
         
@@ -99,9 +98,9 @@ public class TransactionServiceImpl implements TransactionService {
         transaction.setProduct(product);
         transaction.setBuyer(buyer);
         transaction.setSeller(product.getUser());
-        transaction.setStatus(0); // 待确认
-        // 设置新添加的字段
-        transaction.setPrice(createTransactionDTO.getPrice());
+        transaction.setStatus(0);
+        Double price = createTransactionDTO.getPrice() != null ? createTransactionDTO.getPrice() : product.getPrice();
+        transaction.setPrice(price);
         transaction.setDeliveryMethod(createTransactionDTO.getDeliveryMethod());
         transaction.setDeliveryAddress(createTransactionDTO.getDeliveryAddress());
         transaction.setRemark(createTransactionDTO.getRemark());

@@ -5,6 +5,7 @@ import com.campuscycle.common.ResponseResult;
 import com.campuscycle.dto.ProductDTO;
 import com.campuscycle.entity.User;
 import com.campuscycle.service.AiDescriptionService;
+import com.campuscycle.service.PricingService;
 import com.campuscycle.service.ProductService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 商品控制器
@@ -28,9 +31,12 @@ public class ProductController {
     
     @Autowired
     private ProductService productService;
-    
+
     @Autowired
     private AiDescriptionService aiDescriptionService;
+
+    @Autowired
+    private PricingService pricingService;
     
     /**
      * 获取所有商品（分页）
@@ -40,7 +46,8 @@ public class ProductController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false, defaultValue = "latest") String sortBy) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         PageResult<ProductDTO> products = productService.getAllProducts(pageable);
@@ -58,7 +65,8 @@ public class ProductController {
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false, defaultValue = "latest") String sortBy,
             @RequestParam(required = false, name = "status") List<Integer> statusList) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         PageResult<ProductDTO> products = productService.getProductsByStatus(pageable, minPrice, maxPrice, statusList);
@@ -74,7 +82,8 @@ public class ProductController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false, defaultValue = "latest") String sortBy) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         PageResult<ProductDTO> products = productService.getProductsByUserId(userId, pageable);
@@ -90,7 +99,8 @@ public class ProductController {
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false, defaultValue = "latest") String sortBy,
             @AuthenticationPrincipal User currentUser) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         PageResult<ProductDTO> products = productService.getProductsByUserId(currentUser.getId(), pageable);
@@ -291,7 +301,8 @@ public class ProductController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false, defaultValue = "latest") String sortBy) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         PageResult<ProductDTO> products = productService.searchProducts(keyword, pageable);
@@ -308,7 +319,8 @@ public class ProductController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(required = false, defaultValue = "latest") String sortBy) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         PageResult<ProductDTO> products = productService.searchProductsByCategory(categoryId, keyword, pageable);
@@ -327,7 +339,8 @@ public class ProductController {
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false, defaultValue = "latest") String sortBy,
             @RequestParam(required = false, name = "status") List<Integer> statusList) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         PageResult<ProductDTO> products = productService.getProductsByCategoryId(categoryId, pageable, minPrice, maxPrice, statusList);
@@ -351,7 +364,8 @@ public class ProductController {
             @RequestParam(required = false) String sellerType,
             @RequestParam(required = false, defaultValue = "latest") String sortBy,
             @RequestParam(required = false, name = "status") List<Integer> statusList) {
-        // 根据前端传入的sort参数动态创建排序
+        if (page < 1) page = 1;
+        if (size < 1) size = 10;
         Sort sortOrder = createSortBy(sortBy);
         Pageable pageable = PageRequest.of(page - 1, size, sortOrder);
         
@@ -439,6 +453,33 @@ public class ProductController {
         } catch (Exception e) {
             log.error("生成商品描述失败: {}", e.getMessage(), e);
             return ResponseResult.error(500, "生成商品描述失败：" + e.getMessage());
+        }
+    }
+
+    /**
+     * 获取商品推荐价格
+     * @param id 商品ID
+     * @return 推荐价格响应
+     */
+    @GetMapping("/{id}/price-suggestion")
+    public ResponseResult<Map<String, Object>> getPriceSuggestion(@PathVariable Long id) {
+        try {
+            // 获取推荐价格和详细信息
+            PricingService.PriceSuggestion suggestion = pricingService.suggestPriceWithDetails(id);
+
+            // 构建响应数据
+            Map<String, Object> response = new HashMap<>();
+            response.put("suggestedPrice", suggestion.getSuggestedPrice());
+            response.put("priceRangeMin", suggestion.getPriceRangeMin());
+            response.put("priceRangeMax", suggestion.getPriceRangeMax());
+            response.put("confidence", suggestion.getConfidence());
+            response.put("factors", suggestion.getFactors());
+            response.put("reason", suggestion.getReason());
+
+            return ResponseResult.success(response);
+        } catch (Exception e) {
+            log.error("获取价格推荐失败: {}", e.getMessage(), e);
+            return ResponseResult.error(500, "获取价格推荐失败：" + e.getMessage());
         }
     }
 }

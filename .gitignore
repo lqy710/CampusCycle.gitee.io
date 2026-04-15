@@ -62,3 +62,6 @@ backend/src/main/resources/static/upload/
 # AI models
 models/*.gguf
 !models/README.md
+
+# Trae IDE files
+.trae/

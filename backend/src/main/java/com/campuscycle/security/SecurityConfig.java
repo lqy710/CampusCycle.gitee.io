@@ -103,6 +103,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/credit/**").permitAll()
                         // 允许关注接口匿名访问
                         .requestMatchers("/api/follows/**").permitAll()
+                        // 允许评价接口匿名访问
+                        .requestMatchers("/api/reviews/**").permitAll()
                         // 允许静态资源访问
                         .requestMatchers("/static/**", "/upload", "/upload/**", "/uploads", "/uploads/**", "/uploads/avatars/**").permitAll()
                         // 允许文件上传接口

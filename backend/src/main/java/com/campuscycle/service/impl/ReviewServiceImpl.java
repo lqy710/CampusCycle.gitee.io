@@ -264,52 +264,59 @@ public class ReviewServiceImpl implements ReviewService {
         ReviewDTO reviewDTO = new ReviewDTO();
         BeanUtils.copyProperties(review, reviewDTO);
         
-        // 设置交易ID
-        reviewDTO.setTransactionId(review.getTransaction().getId());
-        
-        // 设置商品信息
-        reviewDTO.setProductId(review.getTransaction().getProduct().getId());
-        reviewDTO.setProductTitle(review.getTransaction().getProduct().getName());
-        
-        // 设置商品图片
-        // 首先尝试从image字段获取（商品主图）
-        String productMainImage = review.getTransaction().getProduct().getImage();
-        if (productMainImage != null && !productMainImage.isEmpty()) {
-            reviewDTO.setProductImage(productMainImage);
-        } else {
-            // 如果image字段为空，尝试从images字段（JSON格式）中解析
-            String productImagesJson = review.getTransaction().getProduct().getImages();
-            if (productImagesJson != null && !productImagesJson.isEmpty()) {
-                try {
-                    // 简单处理，尝试从JSON字符串中提取第一张图片
-                    // 假设images字段是["图片1","图片2"]格式的JSON数组
-                    if (productImagesJson.startsWith("[")) {
-                        // 移除首尾的[]
-                        String imagesContent = productImagesJson.substring(1, productImagesJson.length() - 1);
-                        // 按","分割
-                        String[] imageArray = imagesContent.split(",");
-                        if (imageArray.length > 0) {
-                            // 移除首尾的引号
-                            String firstImage = imageArray[0].replaceAll("^\"|\"$", "");
-                            reviewDTO.setProductImage(firstImage);
+        // 设置交易ID和商品信息
+        if (review.getTransaction() != null) {
+            reviewDTO.setTransactionId(review.getTransaction().getId());
+            
+            if (review.getTransaction().getProduct() != null) {
+                reviewDTO.setProductId(review.getTransaction().getProduct().getId());
+                reviewDTO.setProductTitle(review.getTransaction().getProduct().getName());
+                
+                // 设置商品图片
+                // 首先尝试从image字段获取（商品主图）
+                String productMainImage = review.getTransaction().getProduct().getImage();
+                if (productMainImage != null && !productMainImage.isEmpty()) {
+                    reviewDTO.setProductImage(productMainImage);
+                } else {
+                    // 如果image字段为空，尝试从images字段（JSON格式）中解析
+                    String productImagesJson = review.getTransaction().getProduct().getImages();
+                    if (productImagesJson != null && !productImagesJson.isEmpty()) {
+                        try {
+                            // 简单处理，尝试从JSON字符串中提取第一张图片
+                            // 假设images字段是["图片1","图片2"]格式的JSON数组
+                            if (productImagesJson.startsWith("[")) {
+                                // 移除首尾的[]
+                                String imagesContent = productImagesJson.substring(1, productImagesJson.length() - 1);
+                                // 按","分割
+                                String[] imageArray = imagesContent.split(",");
+                                if (imageArray.length > 0) {
+                                    // 移除首尾的引号
+                                    String firstImage = imageArray[0].replaceAll("^\"|\"$", "");
+                                    reviewDTO.setProductImage(firstImage);
+                                }
+                            }
+                        } catch (Exception e) {
+                            // 解析失败，使用空字符串
+                            reviewDTO.setProductImage("");
                         }
                     }
-                } catch (Exception e) {
-                    // 解析失败，使用空字符串
-                    reviewDTO.setProductImage("");
                 }
             }
         }
         
         // 设置评价者信息
-        reviewDTO.setReviewerId(review.getReviewer().getId());
-        reviewDTO.setReviewerName(review.getReviewer().getUsername());
-        reviewDTO.setReviewerAvatar(review.getReviewer().getAvatar());
+        if (review.getReviewer() != null) {
+            reviewDTO.setReviewerId(review.getReviewer().getId());
+            reviewDTO.setReviewerName(review.getReviewer().getUsername());
+            reviewDTO.setReviewerAvatar(review.getReviewer().getAvatar());
+        }
         
         // 设置被评价者信息
-        reviewDTO.setRevieweeId(review.getReviewee().getId());
-        reviewDTO.setRevieweeName(review.getReviewee().getUsername());
-        reviewDTO.setRevieweeAvatar(review.getReviewee().getAvatar());
+        if (review.getReviewee() != null) {
+            reviewDTO.setRevieweeId(review.getReviewee().getId());
+            reviewDTO.setRevieweeName(review.getReviewee().getUsername());
+            reviewDTO.setRevieweeAvatar(review.getReviewee().getAvatar());
+        }
         
         // 统一状态值为英文
         if ("正常".equals(review.getStatus())) {

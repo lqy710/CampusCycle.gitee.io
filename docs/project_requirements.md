@@ -303,6 +303,41 @@
 - 消息删除
 - 消息分类查看
 
+### 2.22 小程序端功能
+
+#### 2.22.1 用户功能
+- 账号密码登录
+- 微信小程序一键登录
+- 用户注册
+- 个人资料管理
+
+#### 2.22.2 商品功能
+- 商品浏览（首页推荐、分类浏览）
+- 商品搜索（关键词搜索、筛选）
+- 商品详情查看
+- 商品发布与管理
+- 商品收藏
+
+#### 2.22.3 交易功能
+- 购物车管理
+- 交易发起
+- 交易记录查看
+
+#### 2.22.4 消息功能
+- 消息通知
+- 实时聊天
+- 消息已读/未读状态
+
+#### 2.22.5 活动功能
+- 校园活动浏览
+- 活动详情查看
+- 活动参与
+
+#### 2.22.6 平台特性
+- H5网页版访问
+- 微信小程序访问
+- 响应式设计适配
+
 ## 3. 非功能需求
 
 ### 3.1 性能需求
@@ -345,14 +380,15 @@
 ## 4. 系统架构
 
 ### 4.1 技术架构
-- 前端：Vue 3 (Composition API) + Vite + Vue Router + Pinia + Element Plus
+- Web前端：Vue 3 (Composition API) + Vite + Vue Router + Pinia + Element Plus
+- 小程序端：uni-app + Vue 3 + Pinia（支持H5和微信小程序）
 - 后端：Spring Boot 3.1.0 + Spring Security + Spring Data JPA + Gradle
 - 数据库：MySQL 8.0.33
 - 认证：JWT (JSON Web Token) + Spring Security
 - 构建工具：前端(Vite)、后端(Gradle)
 
 ### 4.2 系统分层
-- 表示层：用户界面展示
+- 表示层：用户界面展示（Web端 + 小程序端）
 - 业务逻辑层：处理核心业务逻辑
 - 数据访问层：与数据库交互
 - 基础设施层：提供通用服务支持
@@ -421,7 +457,7 @@
 - 响应式设计
 - 一致性
 
-### 6.2 主要页面
+### 6.2 主要页面（Web端）
 - 首页
 - 登录页
 - 注册页
@@ -437,6 +473,20 @@
 - 群组聊天页
 - 信用中心页
 - 管理员后台
+
+### 6.3 主要页面（小程序端）
+- 首页（商品推荐、活动展示）
+- 登录页（账号登录、微信登录）
+- 注册页
+- 搜索页（商品搜索、筛选）
+- 商品详情页
+- 商品发布页
+- 购物车页
+- 消息列表页
+- 聊天页
+- 校园活动页
+- 活动详情页
+- 个人中心页
 
 ## 7. 项目进度计划
 
@@ -510,6 +560,7 @@
 - 数据库设计文档（database_design.md）
 - 数据库初始化脚本（database_init.sql.md）
 - 前端源代码（/frontend/src）
+- 小程序源代码（/uni-app/src）
 - 后端源代码（/backend/src）
 - 测试报告
 - API设计文档（api_design.md）
@@ -520,55 +571,40 @@
 📦 项目源码结构：
 ```
 CampusCycle/
-├── frontend/                 # 前端应用
-│   ├── public/               # 静态资源
-│   ├── src/                  # 源代码
-│   │   ├── api/              # API服务
-│   │   ├── assets/           # 资源文件
-│   │   ├── components/       # 公共组件
-│   │   ├── router/           # 路由配置
-│   │   ├── stores/           # 状态管理
-│   │   ├── utils/            # 工具类
-│   │   ├── views/            # 页面组件
-│   │   ├── App.vue           # 根组件
-│   │   └── main.js           # 入口文件
-│   ├── dist/                 # 构建输出目录
-│   ├── .gitignore            # Git忽略文件
-│   ├── index.html            # HTML入口
-│   ├── package.json          # 项目配置
-│   └── vite.config.js        # Vite配置
-├── backend/                  # 后端应用
-│   ├── src/                  # 源代码
-│   │   ├── main/             # 主代码
-│   │   │   ├── java/         # Java代码
-│   │   │   │   └── com/      # 公司/组织名
-│   │   │   │       └── campuscycle/  # 项目名
-│   │   │   │           ├── aspect/     # 切面
-│   │   │   │           ├── common/     # 通用类
-│   │   │   │           ├── config/     # 配置类
-│   │   │   │           ├── controller/ # 控制器
-│   │   │   │           ├── dto/        # 数据传输对象
-│   │   │   │           ├── entity/     # 实体类
-│   │   │   │           ├── init/       # 数据初始化
-│   │   │   │           ├── repository/ # 数据访问
-│   │   │   │           ├── security/   # 安全配置
-│   │   │   │           ├── service/    # 业务逻辑
-│   │   │   │           ├── utils/      # 工具类
-│   │   │   │           └── CampusCycleApplication.java # 启动类
-│   │   │   └── resources/    # 资源文件
-│   │   │       ├── static/   # 静态资源
-│   │   │       │   └── upload/ # 文件上传目录
-│   │   │       └── application.properties # 应用配置
-│   │   └── test/             # 测试代码
-│   ├── uploads/              # 文件上传目录
-│   ├── build.gradle          # Gradle构建脚本
-│   ├── gradlew               # Gradle包装器（Linux/Mac）
-│   ├── gradlew.bat           # Gradle包装器（Windows）
-│   ├── settings.gradle       # Gradle设置
-│   └── .gitignore            # Git忽略文件
-├── project_requirements.md   # 项目需求文档
-├── technical_architecture.md # 技术架构文档
-├── database_design.md        # 数据库设计文档
-├── database_init.sql.md      # 数据库初始化脚本
-└── README.md                 # 项目README
+├── backend/              # Spring Boot 后端
+│   ├── src/main/java/com/campuscycle/
+│   │   ├── controller/   # REST API 控制器
+│   │   ├── service/      # 业务逻辑层
+│   │   │   └── impl/     # Service 实现
+│   │   ├── repository/   # 数据访问层
+│   │   ├── entity/       # JPA 实体
+│   │   ├── dto/          # 数据传输对象
+│   │   ├── config/       # 配置类
+│   │   ├── security/     # 安全配置
+│   │   ├── aspect/       # AOP 切面
+│   │   ├── common/       # 通用类 (异常、响应等)
+│   │   ├── init/         # 数据初始化
+│   │   ├── scheduled/    # 定时任务
+│   │   └── utils/        # 工具类
+│   └── src/main/resources/
+│       ├── application.properties
+│       └── static/upload/  # 文件上传目录
+├── frontend/             # Vue 3 前端 (Web)
+│   └── src/
+│       ├── views/        # 页面组件
+│       ├── components/   # 通用组件
+│       ├── api/          # API 请求
+│       ├── stores/       # Pinia 状态
+│       ├── router/       # 路由配置
+│       └── utils/        # 工具函数
+├── uni-app/              # uni-app 移动端
+│   └── src/
+│       ├── pages/        # 页面
+│       ├── api/          # API 请求
+│       ├── stores/       # Pinia 状态
+│       └── static/       # 静态资源
+├── docs/                 # 项目文档
+│   ├── project_requirements.md
+│   └── technical_architecture.md
+└── README.md             # 项目README
 ```

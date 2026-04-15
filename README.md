@@ -41,6 +41,7 @@ CampusCycle 是一款基于前后端分离架构开发的校园闲置物品交�
 - **校园管理**：多校园支持
 - **产品模型**：3D产品模型展示
 - **Excel导出**：数据导出功能
+- **购物车**：商品购物车管理（小程序端）
 
 #### AI智能功能
 
@@ -59,7 +60,7 @@ CampusCycle 是一款基于前后端分离架构开发的校园闲置物品交�
 
 ## 🛠️ 技术栈
 
-### 前端技术栈
+### 前端技术栈（Web端）
 
 - **框架**：Vue 3.5.24
 - **构建工具**：Vite 6.0.0
@@ -68,6 +69,17 @@ CampusCycle 是一款基于前后端分离架构开发的校园闲置物品交�
 - **UI组件库**：Element Plus 2.12.0
 - **HTTP客户端**：Axios 1.13.2
 - **图标库**：@element-plus/icons-vue 2.3.2
+- **WebSocket客户端**：@stomp/stompjs 7.2.1, sockjs-client 1.6.1
+- **图表库**：echarts 6.0.0
+- **Excel处理**：xlsx 0.18.5
+
+### 小程序技术栈（uni-app）
+
+- **框架**：uni-app + Vue 3
+- **状态管理**：Pinia
+- **UI组件**：原生组件 + 自定义样式
+- **构建工具**：Vite
+- **支持平台**：H5 网页、微信小程序
 - **WebSocket客户端**：@stomp/stompjs 7.2.1, sockjs-client 1.6.1
 - **图表库**：echarts 6.0.0
 - **Excel处理**：xlsx 0.18.5
@@ -93,58 +105,42 @@ CampusCycle 是一款基于前后端分离架构开发的校园闲置物品交�
 
 ```
 CampusCycle/
-├── frontend/                 # 前端应用
-│   ├── public/               # 静态资源
-│   ├── src/                  # 源代码
-│   │   ├── api/              # API服务
-│   │   ├── assets/           # 资源文件
-│   │   ├── components/       # 公共组件
-│   │   ├── router/           # 路由配置
-│   │   ├── stores/           # 状态管理
-│   │   ├── utils/            # 工具类
-│   │   ├── views/            # 页面组件
-│   │   ├── App.vue           # 根组件
-│   │   └── main.js           # 入口文件
-│   ├── dist/                 # 构建输出目录
-│   ├── .gitignore            # Git忽略文件
-│   ├── index.html            # HTML入口
-│   ├── package.json          # 项目配置
-│   └── vite.config.js        # Vite配置
-├── backend/                  # 后端应用
-│   ├── src/                  # 源代码
-│   │   ├── main/             # 主代码
-│   │   │   ├── java/         # Java代码
-│   │   │   │   └── com/      # 公司/组织名
-│   │   │   │       └── campuscycle/  # 项目名
-│   │   │   │           ├── aspect/     # 切面
-│   │   │   │           ├── common/     # 通用类
-│   │   │   │           ├── config/     # 配置类
-│   │   │   │           ├── controller/ # 控制器
-│   │   │   │           ├── dto/        # 数据传输对象
-│   │   │   │           ├── entity/     # 实体类
-│   │   │   │           ├── init/       # 数据初始化
-│   │   │   │           ├── repository/ # 数据访问
-│   │   │   │           ├── security/   # 安全配置
-│   │   │   │           ├── service/    # 业务逻辑
-│   │   │   │           ├── utils/      # 工具类
-│   │   │   │           └── CampusCycleApplication.java # 启动类
-│   │   │   └── resources/    # 资源文件
-│   │   │       ├── static/   # 静态资源
-│   │   │       │   └── upload/ # 文件上传目录
-│   │   │       └── application.properties # 应用配置
-│   │   └── test/             # 测试代码
-│   ├── uploads/              # 文件上传目录
-│   ├── build.gradle          # Gradle构建脚本
-│   ├── gradlew               # Gradle包装器（Linux/Mac）
-│   ├── gradlew.bat           # Gradle包装器（Windows）
-│   ├── settings.gradle       # Gradle设置
-│   └── .gitignore            # Git忽略文件
-├── project_requirements.md   # 项目需求文档
-├── technical_architecture.md # 技术架构文档
-├── database_design.md        # 数据库设计文档
-├── database_init.sql.md      # 数据库初始化脚本
-├── 业务优化方案.md            # 业务优化方案文档
-└── README.md                 # 项目README
+├── backend/              # Spring Boot 后端
+│   ├── src/main/java/com/campuscycle/
+│   │   ├── controller/   # REST API 控制器
+│   │   ├── service/      # 业务逻辑层
+│   │   │   └── impl/     # Service 实现
+│   │   ├── repository/   # 数据访问层
+│   │   ├── entity/       # JPA 实体
+│   │   ├── dto/          # 数据传输对象
+│   │   ├── config/       # 配置类
+│   │   ├── security/     # 安全配置
+│   │   ├── aspect/       # AOP 切面
+│   │   ├── common/       # 通用类 (异常、响应等)
+│   │   ├── init/         # 数据初始化
+│   │   ├── scheduled/    # 定时任务
+│   │   └── utils/        # 工具类
+│   └── src/main/resources/
+│       ├── application.properties
+│       └── static/upload/  # 文件上传目录
+├── frontend/             # Vue 3 前端 (Web)
+│   └── src/
+│       ├── views/        # 页面组件
+│       ├── components/   # 通用组件
+│       ├── api/          # API 请求
+│       ├── stores/       # Pinia 状态
+│       ├── router/       # 路由配置
+│       └── utils/        # 工具函数
+├── uni-app/              # uni-app 移动端
+│   └── src/
+│       ├── pages/        # 页面
+│       ├── api/          # API 请求
+│       ├── stores/       # Pinia 状态
+│       └── static/       # 静态资源
+├── docs/                 # 项目文档
+│   ├── project_requirements.md
+│   └── technical_architecture.md
+└── README.md             # 项目README
 ```
 
 ## 🚀 快速开始
@@ -264,6 +260,33 @@ npm run dev
 
 打开浏览器访问前端地址（根据终端输出的实际地址，例如 `http://localhost:5176`）。后端API可通过 `http://localhost:8083` 访问。
 
+### 小程序部署
+
+#### H5 部署
+1. 运行 `npm run build:h5`
+2. 将 `dist/build/h5` 目录部署到Web服务器
+3. 配置反向代理指向后端API
+
+#### 微信小程序部署
+1. **配置 appid**
+   - 编辑 `uni-app/src/manifest.json` 文件
+   - 在 `mp-weixin` 配置中设置你的微信小程序 appid：
+     ```json
+     "mp-weixin": {
+       "appid": "your-appid-here",
+       "setting": {
+         "urlCheck": false,
+         "es6": true,
+         "postcss": true,
+         "minified": true
+       }
+     }
+     ```
+2. 运行 `npm run build:mp-weixin`
+3. 使用微信开发者工具打开 `dist/build/mp-weixin` 目录
+4. 在微信公众平台配置合法域名
+5. 上传审核并发布
+
 ## 🤖 AI功能配置
 
 CampusCycle 集成了智能商品描述生成和智能客服功能，基于智谱AI API实现。
@@ -308,14 +331,12 @@ CampusCycle 集成了智能商品描述生成和智能客服功能，基于智�
 
 ## 📚 文档
 
-- [项目需求文档](project_requirements.md)
-- [技术架构文档](technical_architecture.md)
-- [数据库设计文档](database_design.md)
-- [数据库初始化脚本](database_init.sql.md)
+- [项目需求文档](docs/project_requirements.md)
+- [技术架构文档](docs/technical_architecture.md)
 
 ## 🔧 开发指南
 
-### 前端开发
+### 前端开发（Web端）
 
 ```bash
 # 安装依赖
@@ -330,6 +351,26 @@ npm run build
 
 # 预览生产版本
 npm run preview
+```
+
+### 小程序开发（uni-app）
+
+```bash
+# 安装依赖
+cd uni-app
+npm install
+
+# H5 开发模式
+npm run dev:h5
+
+# 微信小程序开发模式
+npm run dev:mp-weixin
+
+# H5 生产构建
+npm run build:h5
+
+# 微信小程序生产构建
+npm run build:mp-weixin
 ```
 
 ### 后端开发
