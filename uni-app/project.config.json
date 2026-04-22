@@ -12,7 +12,13 @@
       "outputPath": ""
     },
     "useCompilerPlugins": false,
-    "minifyWXML": true
+    "minifyWXML": true,
+    "urlCheck": false,
+    "checkInvalidKey": true,
+    "checkSiteMap": true,
+    "uploadWithSourceMap": true,
+    "useIsolateContext": true,
+    "lazyloadPlaceholderEnable": false
   },
   "compileType": "miniprogram",
   "simulatorPluginLibVersion": {},

@@ -1,3 +1,4 @@
+// 使用localhost
 const BASE_URL = 'http://localhost:8083/api'
 
 const request = (options) => {
@@ -22,6 +23,12 @@ const request = (options) => {
       }
     }
     
+    console.log('发起请求:', {
+      url,
+      method: options.method || 'GET',
+      data: options.data
+    })
+    
     uni.request({
       url: url,
       method: options.method || 'GET',
@@ -31,8 +38,9 @@ const request = (options) => {
         'Authorization': token ? `Bearer ${token}` : '',
         ...options.header
       },
-      timeout: 10000, // 10秒超时
+      timeout: 120000, // 增加到2分钟，给AI充足的响应时间
       success: (res) => {
+        console.log('请求成功响应:', res)
         if (res.statusCode === 200) {
           // 统一处理响应数据
           const data = res.data
@@ -62,19 +70,23 @@ const request = (options) => {
         }
       },
       fail: (err) => {
-        console.error('请求失败:', err)
+        console.error('请求失败，详细信息:', {
+          err,
+          url: url,
+          method: options.method
+        })
         // 超时或网络错误处理
-        if (err.errMsg.includes('timeout') || err.errMsg.includes('network')) {
+        if (err.errMsg && (err.errMsg.includes('timeout') || err.errMsg.includes('network'))) {
           uni.showToast({
             title: '网络连接超时，请检查网络',
             icon: 'none',
-            duration: 2000
+            duration: 3000
           })
         } else {
           uni.showToast({
-            title: '网络连接失败',
+            title: '网络连接失败: ' + (err.errMsg || '未知错误'),
             icon: 'none',
-            duration: 2000
+            duration: 3000
           })
         }
         reject(err)

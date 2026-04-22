@@ -334,6 +334,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useProductStore } from '../../stores/product'
 import { useUserStore } from '../../stores/user'
 import { useFavoriteStore } from '../../stores/favorite'
+import requestUtils from '../../utils/request'
 
 const productStore = useProductStore()
 const userStore = useUserStore()
@@ -621,7 +622,7 @@ const goToUserProfile = (userId) => {
 }
 
 const goToPublish = () => {
-  uni.navigateTo({ url: '/pages/product/publish' })
+  uni.switchTab({ url: '/pages/product/publish' })
 }
 
 const goToSearch = () => {
@@ -678,33 +679,23 @@ const loadHotProducts = async () => {
 // 加载推荐活动
 const loadRecommendedActivities = async () => {
   try {
-    const response = await uni.request({
-      url: 'http://localhost:8083/api/activities/popular/list?limit=5',
-      timeout: 10000 // 10秒超时
+    const data = await requestUtils.request({
+      url: '/activities/popular/list',
+      method: 'GET',
+      params: { limit: 5 }
     })
     
-    if (response.statusCode === 200) {
-      const data = response.data
-      if (Array.isArray(data)) {
-        recommendedActivities.value = data
-      } else if (data && Array.isArray(data.data)) {
-        recommendedActivities.value = data.data
-      } else if (data && data.list) {
-        recommendedActivities.value = data.list
-      } else {
-        recommendedActivities.value = []
-      }
+    if (Array.isArray(data)) {
+      recommendedActivities.value = data
+    } else if (data && Array.isArray(data.data)) {
+      recommendedActivities.value = data.data
+    } else if (data && data.list) {
+      recommendedActivities.value = data.list
+    } else {
+      recommendedActivities.value = []
     }
   } catch (error) {
     console.error('加载推荐活动失败:', error)
-    // 超时或网络错误处理
-    if (error.errMsg && (error.errMsg.includes('timeout') || error.errMsg.includes('network'))) {
-      uni.showToast({
-        title: '网络连接超时，请检查网络',
-        icon: 'none',
-        duration: 2000
-      })
-    }
     recommendedActivities.value = []
   }
 }
@@ -714,31 +705,46 @@ onMounted(async () => {
   // 加载分类
   try {
     const categoryList = await productStore.getCategories()
-    if (Array.isArray(categoryList)) {
-      categories.value = categoryList
-    } else {
-      categories.value = []
-    }
+    categories.value = Array.isArray(categoryList) ? categoryList : []
   } catch (error) {
     console.error('加载分类失败:', error)
     categories.value = []
   }
   
   // 加载产品
-  await loadProducts()
+  try {
+    await loadProducts()
+  } catch (error) {
+    console.error('加载产品失败:', error)
+    products.value = []
+  }
   
   // 加载热门商品
-  await loadHotProducts()
+  try {
+    await loadHotProducts()
+  } catch (error) {
+    console.error('加载热门商品失败:', error)
+    hotProducts.value = []
+  }
   
   // 加载推荐活动
-  await loadRecommendedActivities()
+  try {
+    await loadRecommendedActivities()
+  } catch (error) {
+    console.error('加载推荐活动失败:', error)
+    recommendedActivities.value = []
+  }
   
   // 初始化收藏状态
   if (userStore.isLoggedIn) {
-    await favoriteStore.initFavorites()
-    products.value.forEach(product => {
-      product.isFavorite = favoriteStore.isFavorited(product.id)
-    })
+    try {
+      await favoriteStore.initFavorites()
+      products.value.forEach(product => {
+        product.isFavorite = favoriteStore.isFavorited(product.id)
+      })
+    } catch (error) {
+      console.error('初始化收藏状态失败:', error)
+    }
   }
 })
 </script>

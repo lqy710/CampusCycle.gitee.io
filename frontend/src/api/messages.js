@@ -2,11 +2,9 @@ import axios from 'axios'
 
 // 发送消息
 export const sendMessage = (receiverId, content) => {
-  return axios.post('/messages', null, {
-    params: {
-      receiverId,
-      content
-    }
+  return axios.post('/messages', {
+    receiverId,
+    content
   })
 }
 

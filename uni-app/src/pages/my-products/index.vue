@@ -293,13 +293,13 @@ const completeReservation = (productId) => {
 }
 
 const goToPublish = () => {
-  uni.navigateTo({ url: '/pages/product/publish' })
+  uni.switchTab({ url: '/pages/product/publish' })
 }
 
 const loadProducts = async () => {
   try {
     uni.showLoading({ title: '加载中...' })
-    const userProducts = await productApi.getProducts(1, 100, null, null, 'latest', null)
+    const userProducts = await productApi.getCurrentUserProducts(1, 100, 'latest')
     products.value = userProducts.list || []
   } catch (error) {
     console.error('加载商品失败:', error)

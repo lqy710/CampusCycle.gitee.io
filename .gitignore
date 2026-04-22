@@ -3,6 +3,9 @@
 .vscode/
 *.iml
 
+# Application configuration (contains sensitive info)
+backend/src/main/resources/application.properties
+
 # Build files
 build/
 dist/

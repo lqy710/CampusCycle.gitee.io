@@ -512,11 +512,11 @@ const uploadImages = async (tempPaths) => {
         })
       })
       
-      // 更新图片URL
+      // 更新图片URL，但保留raw用于AI识别
       const file = fileList.value.find(f => f.raw === tempPaths[i])
       if (file) {
         file.url = uploadRes
-        file.raw = null
+        // 保留raw，不要设置为null，这样AI识别时还能使用
       }
     } catch (error) {
       console.error('图片上传失败:', error)
@@ -707,53 +707,50 @@ const submitForm = async () => {
   isPublishing.value = true
 
   try {
-    const formData = new FormData()
-    formData.append('name', productForm.value.title)
-    formData.append('description', productForm.value.description)
-    formData.append('price', productForm.value.price)
-    formData.append('newDegree', productForm.value.newDegree)
+    const productData = {
+      name: productForm.value.title,
+      description: productForm.value.description,
+      price: productForm.value.price,
+      newDegree: productForm.value.newDegree
+    }
 
     if (productForm.value.campusId) {
-      formData.append('campusId', productForm.value.campusId)
+      productData.campusId = productForm.value.campusId
     }
 
     if (productForm.value.originalPrice) {
-      formData.append('originalPrice', productForm.value.originalPrice)
+      productData.originalPrice = productForm.value.originalPrice
     }
 
     // 处理分类
-        let finalCategoryId = productForm.value.categoryId
-        if (productForm.value.categoryId === -1 && productForm.value.customCategoryName) {
-          try {
-            const categoryData = {
-              name: productForm.value.customCategoryName,
-              description: productForm.value.customCategoryName,
-              parentId: null,
-              status: 1
-            }
-            // 调用创建分类的API
-            const newCategory = await productApi.createCategory(categoryData)
-            finalCategoryId = newCategory.id
-          } catch (error) {
-            console.error('创建自定义分类失败:', error)
-            uni.showToast({ title: '创建自定义分类失败，请稍后重试', icon: 'none' })
-            isPublishing.value = false
-            return
-          }
+    let finalCategoryId = productForm.value.categoryId
+    if (productForm.value.categoryId === -1 && productForm.value.customCategoryName) {
+      try {
+        const categoryData = {
+          name: productForm.value.customCategoryName,
+          description: productForm.value.customCategoryName,
+          parentId: null,
+          status: 1
         }
+        // 调用创建分类的API
+        const newCategory = await productApi.createCategory(categoryData)
+        finalCategoryId = newCategory.id
+      } catch (error) {
+        console.error('创建自定义分类失败:', error)
+        uni.showToast({ title: '创建自定义分类失败，请稍后重试', icon: 'none' })
+        isPublishing.value = false
+        return
+      }
+    }
 
-    formData.append('categoryId', finalCategoryId)
+    productData.categoryId = finalCategoryId
 
     // 添加图片
     if (fileList.value.length > 0) {
-      fileList.value.forEach(file => {
-        if (file.raw) {
-          formData.append('imageFiles', file.raw)
-        }
-      })
+      productData.imageFiles = fileList.value.filter(file => file.raw)
     }
 
-    await productApi.createProduct(formData)
+    await productApi.createProduct(productData)
 
     isPublishing.value = false
     publishSuccess.value = true
@@ -769,7 +766,7 @@ const submitForm = async () => {
       if (progress >= 100) {
         clearInterval(timer)
         setTimeout(() => {
-          uni.navigateTo({ url: '/pages/profile/index' })
+          uni.switchTab({ url: '/pages/profile/index' })
         }, 500)
       }
     }, 40)
@@ -834,17 +831,16 @@ const recognizeProductImage = async () => {
     isRecognizing.value = true
 
     // 调用AI识别API
-    const formData = new FormData()
-    // 使用第一张图片进行识别
     const firstImage = fileList.value[0]
+    let response
+    
     if (firstImage.raw) {
-      formData.append('image', firstImage.raw)
+      // 使用本地图片进行识别
+      response = await productApi.recognizeProductImage(firstImage.raw)
     } else if (firstImage.url) {
-      // 如果图片已经上传到服务器，使用图片URL
-      formData.append('imageUrl', firstImage.url)
+      // 如果图片已经上传到服务器，使用图片URL识别
+      response = await productApi.recognizeProduct({ url: firstImage.url })
     }
-
-    const response = await productApi.recognizeProduct(formData)
     
     if (response) {
       // 填充识别结果

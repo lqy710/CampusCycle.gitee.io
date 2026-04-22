@@ -30,7 +30,7 @@
     {"path": "pages/my-reviews/index", "style": {"navigationBarTitleText": "我的评价", "navigationBarBackgroundColor": "#FF7A00", "navigationBarTextStyle": "white"}},
     {"path": "pages/credit/index", "style": {"navigationBarTitleText": "信用管理", "navigationBarBackgroundColor": "#FF7A00", "navigationBarTextStyle": "white"}},
     {"path": "pages/settings/index", "style": {"navigationBarTitleText": "个人设置", "navigationBarBackgroundColor": "#FF7A00", "navigationBarTextStyle": "white"}},
-    {"path": "pages/ai-chat/index", "style": {"navigationBarTitleText": "AI智能客服", "navigationBarBackgroundColor": "#FF7A00", "navigationBarTextStyle": "white", "navigationStyle": "custom"}}
+    {"path": "pages/ai-chat/index", "style": {"navigationBarTitleText": "AI智能客服", "navigationBarBackgroundColor": "#FF7A00", "navigationBarTextStyle": "white"}}
   ],
   "tabBar": {
     "color": "#999999",

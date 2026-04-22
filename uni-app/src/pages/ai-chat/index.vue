@@ -1,24 +1,5 @@
 <template>
   <view class="chat-container">
-    <!-- 自定义导航栏 -->
-    <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
-      <view class="nav-content">
-        <view class="nav-left" @click="goBack">
-          <text class="nav-back">‹</text>
-        </view>
-        <view class="nav-center">
-          <view class="nav-avatar">小智</view>
-          <view class="nav-info">
-            <text class="nav-title">AI智能客服</text>
-            <view class="nav-status">
-              <view class="status-dot"></view>
-              <text class="status-text">在线</text>
-            </view>
-          </view>
-        </view>
-        <view class="nav-right"></view>
-      </view>
-    </view>
 
     <!-- 快捷问题区域 -->
     <view v-if="messages.length === 0" class="quick-questions">
@@ -153,7 +134,6 @@ const messages = ref([])
 const inputMessage = ref('')
 const loading = ref(false)
 const scrollTop = ref(0)
-const statusBarHeight = ref(0)
 const safeAreaBottom = ref(0)
 const chatMessagesRef = ref(null)
 
@@ -173,7 +153,6 @@ const quickQuestions = ref([
 
 onMounted(() => {
   const sysInfo = uni.getSystemInfoSync()
-  statusBarHeight.value = sysInfo.statusBarHeight || 20
   safeAreaBottom.value = sysInfo.safeAreaInsets?.bottom || 0
   loadChatHistory()
 })
@@ -343,6 +322,39 @@ const sendMessage = async () => {
   }
 }
 
+// 本地回退回复，当AI接口超时或失败时使用
+const getLocalReply = (userMessage) => {
+  const msg = userMessage.toLowerCase()
+  
+  // 简单的关键词匹配回复
+  if (msg.includes('你好') || msg.includes('您好') || msg.includes('hi') || msg.includes('嗨')) {
+    return '你好呀！我是小智，校园二手交易平台的客服助手～有什么可以帮你的吗？'
+  }
+  if (msg.includes('怎么') && (msg.includes('发布') || msg.includes('卖'))) {
+    return '发布商品很简单哦！点击底部「发布」按钮，填写商品信息、上传图片，就可以发布啦！'
+  }
+  if (msg.includes('怎么') && (msg.includes('买') || msg.includes('购买'))) {
+    return '看到喜欢的商品，点进去看详情，联系卖家就可以购买啦！'
+  }
+  if (msg.includes('安全') || msg.includes('注意')) {
+    return '交易时请注意保护个人信息，尽量当面交易或使用平台担保，保护资金安全哦！'
+  }
+  if (msg.includes('谢谢') || msg.includes('感谢')) {
+    return '不客气！如果还有其他问题，随时可以问我～'
+  }
+  if (msg.includes('再见') || msg.includes('拜拜')) {
+    return '好的，再见！有需要随时找我～'
+  }
+  
+  // 默认回复
+  const defaultReplies = [
+    '我是小智，校园二手交易平台的客服助手～有什么可以帮你的吗？',
+    '你好呀！请问有什么可以帮你？关于商品买卖、平台使用、交易安全都可以问我哦～',
+    '这里是校园二手交易平台的AI客服，有什么问题尽管提出来吧！'
+  ]
+  return defaultReplies[Math.floor(Math.random() * defaultReplies.length)]
+}
+
 const callAiReply = async (userMessage) => {
   try {
     const history = messages.value
@@ -350,18 +362,27 @@ const callAiReply = async (userMessage) => {
       .map(msg => ({ role: msg.role, content: msg.content, products: msg.products || [] }))
       .slice(-10)
 
-    const response = await apiSendMessage({ message: userMessage, history })
-    const assistantMessage = response.reply
-    messages.value.push({ role: 'assistant', content: assistantMessage })
-    trySaveHistory(userMessage, assistantMessage)
+    // 先显示加载中的消息
+    messages.value.push({ role: 'assistant', content: '正在思考中...' })
+    try {
+      const response = await apiSendMessage({ message: userMessage, history })
+      const realReply = response.reply
+      // 把加载消息替换成真实AI回复
+      messages.value[messages.value.length - 1].content = realReply
+      trySaveHistory(userMessage, realReply)
+    } catch (aiError) {
+      console.warn('AI接口调用失败，使用本地回退:', aiError)
+      // AI接口失败时，用本地回复替换
+      const localReply = getLocalReply(userMessage)
+      messages.value[messages.value.length - 1].content = localReply
+      trySaveHistory(userMessage, localReply)
+    }
   } catch (error) {
     console.error('调用AI回复失败:', error)
-    let errorMessage = '抱歉，我现在无法回答您的问题。请稍后再试或联系管理员。'
-    if (error.message && (error.message.includes('Too many requests') || error.message.includes('rate limit'))) {
-      errorMessage = '抱歉，当前咨询人数较多，系统暂时无法处理您的请求。请稍后再试。'
-    }
-    messages.value.push({ role: 'assistant', content: errorMessage })
-    trySaveHistory(userMessage, errorMessage)
+    // 直接用本地回复
+    const localReply = getLocalReply(userMessage)
+    messages.value.push({ role: 'assistant', content: localReply })
+    trySaveHistory(userMessage, localReply)
   }
 }
 
@@ -452,86 +473,6 @@ const formatTime = (timeString) => {
   flex-direction: column;
   height: 100vh;
   background-color: #f5f5f5;
-}
-
-/* 导航栏 */
-.nav-bar {
-  background: linear-gradient(135deg, #FF7A00 0%, #FF9533 100%);
-  position: relative;
-  z-index: 100;
-}
-
-.nav-content {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 88rpx;
-  padding: 0 24rpx;
-}
-
-.nav-left {
-  width: 80rpx;
-  display: flex;
-  align-items: center;
-}
-
-.nav-back {
-  font-size: 48rpx;
-  color: #fff;
-  font-weight: 300;
-}
-
-.nav-center {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-}
-
-.nav-avatar {
-  width: 64rpx;
-  height: 64rpx;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
-  font-size: 24rpx;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.nav-title {
-  font-size: 32rpx;
-  font-weight: 700;
-  color: #fff;
-}
-
-.nav-status {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  margin-top: 4rpx;
-}
-
-.status-dot {
-  width: 12rpx;
-  height: 12rpx;
-  border-radius: 50%;
-  background: #10b981;
-}
-
-.status-text {
-  font-size: 22rpx;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.nav-right {
-  width: 80rpx;
 }
 
 /* 快捷问题 */

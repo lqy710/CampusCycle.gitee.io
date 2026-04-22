@@ -3,10 +3,15 @@ package com.campuscycle.controller;
 import com.campuscycle.common.PageResult;
 import com.campuscycle.common.ResponseResult;
 import com.campuscycle.dto.ProductDTO;
+import com.campuscycle.entity.Category;
 import com.campuscycle.entity.User;
+import com.campuscycle.repository.CategoryRepository;
 import com.campuscycle.service.AiDescriptionService;
 import com.campuscycle.service.PricingService;
 import com.campuscycle.service.ProductService;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +25,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 
 /**
  * 商品控制器
@@ -37,6 +43,24 @@ public class ProductController {
 
     @Autowired
     private PricingService pricingService;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    /**
+     * AI商品识别结果 - 前端使用的格式
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ProductRecognitionResponse {
+        private String title;
+        private Long categoryId;
+        private String newDegree;
+        private Double price;
+        private Double originalPrice;
+        private String description;
+    }
     
     /**
      * 获取所有商品（分页）
@@ -404,22 +428,76 @@ public class ProductController {
     /**
      * 识别商品图片
      * @param imageFile 商品图片文件
+     * @param imageUrl 商品图片URL
      * @return 商品识别结果
      */
     @PostMapping("/recognize-image")
-    public ResponseResult<AiDescriptionService.ProductRecognitionResult> recognizeProductImage(
-            @RequestParam(required = true) MultipartFile imageFile) {
+    public ResponseResult<ProductRecognitionResponse> recognizeProductImage(
+            @RequestParam(required = false) MultipartFile imageFile,
+            @RequestParam(required = false) String imageUrl) {
         try {
-            if (imageFile == null || imageFile.isEmpty()) {
-                return ResponseResult.error(400, "图片文件不能为空");
+            byte[] imageBytes;
+            
+            if (imageFile != null && !imageFile.isEmpty()) {
+                // 使用上传的图片文件
+                imageBytes = imageFile.getBytes();
+            } else if (imageUrl != null && !imageUrl.isEmpty()) {
+                // 使用图片URL读取图片
+                java.net.URL url = new java.net.URL(imageUrl.startsWith("http") ? imageUrl : "http://localhost:8083" + imageUrl);
+                java.net.HttpURLConnection connection = (java.net.HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("GET");
+                try (java.io.InputStream inputStream = connection.getInputStream()) {
+                    imageBytes = inputStream.readAllBytes();
+                }
+            } else {
+                return ResponseResult.error(400, "必须提供图片文件或图片URL");
             }
             
             // 调用AI服务识别商品图片
-            byte[] imageBytes = imageFile.getBytes();
             AiDescriptionService.ProductRecognitionResult recognitionResult = aiDescriptionService.recognizeProductImage(imageBytes);
             
             if (recognitionResult != null) {
-                return ResponseResult.success(recognitionResult);
+                // 转换为前端需要的格式
+                ProductRecognitionResponse response = new ProductRecognitionResponse();
+                
+                // 设置标题
+                response.setTitle(recognitionResult.getName());
+                
+                // 根据分类名称查找分类ID
+                if (recognitionResult.getCategory() != null) {
+                    Category category = categoryRepository.findByName(recognitionResult.getCategory());
+                    if (category != null) {
+                        response.setCategoryId(category.getId());
+                        log.info("找到分类: {} (ID: {})", recognitionResult.getCategory(), category.getId());
+                    } else {
+                        log.warn("未找到分类: {}, 尝试查找所有分类", recognitionResult.getCategory());
+                        // 尝试查找所有分类，找到最接近的
+                        List<Category> allCategories = categoryRepository.findAll();
+                        for (Category cat : allCategories) {
+                            if (recognitionResult.getCategory().contains(cat.getName()) || 
+                                cat.getName().contains(recognitionResult.getCategory())) {
+                                response.setCategoryId(cat.getId());
+                                log.info("匹配到近似分类: {} (ID: {})", cat.getName(), cat.getId());
+                                break;
+                            }
+                        }
+                    }
+                }
+                
+                // 设置默认的新旧程度
+                response.setNewDegree("九成新");
+                
+                // 设置默认价格
+                Random random = new Random();
+                double basePrice = 50 + random.nextDouble() * 100; // 50-150元之间
+                response.setPrice(Math.round(basePrice * 100.0) / 100.0); // 保留两位小数
+                response.setOriginalPrice(Math.round(basePrice * 1.5 * 100.0) / 100.0); // 原价是售价的1.5倍
+                
+                // 设置默认描述
+                response.setDescription(recognitionResult.getName() + "，九成新，学生自用，保养精心，性价比高，欢迎咨询。");
+                
+                log.info("AI识别结果: {}", response);
+                return ResponseResult.success(response);
             } else {
                 return ResponseResult.error(500, "商品识别失败");
             }
