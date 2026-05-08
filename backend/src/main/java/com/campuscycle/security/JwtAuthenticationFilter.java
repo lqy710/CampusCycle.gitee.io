@@ -36,6 +36,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         
+        // 跳过静态资源和文件上传路径
+        String requestPath = request.getRequestURI();
+        if (requestPath.startsWith("/static/") || requestPath.startsWith("/upload/") || requestPath.startsWith("/uploads/")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+        
         // 获取请求头中的Authorization
         String authorizationHeader = request.getHeader(JwtConfig.getHeaderName());
         

@@ -8,6 +8,7 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,6 +36,14 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+    
+    /**
+     * WebSecurityCustomizer - 完全忽略静态资源路径
+     */
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer() {
+        return (web) -> web.ignoring().requestMatchers("/static/**", "/upload/**", "/uploads/**");
     }
     
     /**
@@ -80,6 +89,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // 允许根路径匿名访问
                         .requestMatchers("/").permitAll()
+                        // 允许静态资源访问（必须放在前面，优先级最高）
+                        .requestMatchers("/static/**", "/upload/**", "/uploads/**", "/uploads/avatars/**").permitAll()
                         // 允许匿名访问的接口
                         .requestMatchers("/api/auth/**").permitAll()
                         // 允许商品相关接口匿名访问
@@ -105,10 +116,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/follows/**").permitAll()
                         // 允许评价接口匿名访问
                         .requestMatchers("/api/reviews/**").permitAll()
-                        // 允许静态资源访问
-                        .requestMatchers("/static/**", "/upload", "/upload/**", "/uploads", "/uploads/**", "/uploads/avatars/**").permitAll()
                         // 允许文件上传接口
                         .requestMatchers("/api/files/**").permitAll()
+                        // 允许 Swagger API 文档
+                        .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html", "/doc.html", "/webjars/**").permitAll()
+                        // 允许 actuator 端点（健康检查等）
+                        .requestMatchers("/actuator/**").permitAll()
                         // 允许导出接口匿名访问
                         .requestMatchers("/api/admin/transactions/export").permitAll()
                         .requestMatchers("/api/admin/users/export").permitAll()

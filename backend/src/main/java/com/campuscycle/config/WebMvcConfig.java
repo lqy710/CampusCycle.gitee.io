@@ -46,8 +46,11 @@ public class WebMvcConfig implements WebMvcConfigurer {
             Resource resource = super.resolveResourceInternal(request, requestPath, locations, chain);
             
             // 如果资源不存在且是头像文件，则返回默认头像
-            if (resource == null && requestPath.startsWith("avatars/") && (requestPath.endsWith(".jpg") || requestPath.endsWith(".png"))) {
-                return getDefaultAvatarResource();
+            if (resource == null && requestPath.startsWith("avatars/")) {
+                Resource defaultAvatar = getDefaultAvatarResource();
+                if (defaultAvatar != null) {
+                    return defaultAvatar;
+                }
             }
             
             return resource;
@@ -55,10 +58,18 @@ public class WebMvcConfig implements WebMvcConfigurer {
         
         private Resource getDefaultAvatarResource() {
             try {
+                // 尝试从文件系统加载
                 String defaultAvatarPath = System.getProperty("user.dir") + "/src/main/resources/static/uploads/avatars/default-avatar.svg";
                 Path path = Paths.get(defaultAvatarPath);
                 if (Files.exists(path)) {
                     return new org.springframework.core.io.FileSystemResource(path.toFile());
+                }
+                
+                // 尝试从 classpath 加载
+                org.springframework.core.io.Resource classpathResource = 
+                    new org.springframework.core.io.ClassPathResource("static/uploads/avatars/default-avatar.svg");
+                if (classpathResource.exists()) {
+                    return classpathResource;
                 }
             } catch (Exception e) {
                 // 忽略异常，返回null
